@@ -19,40 +19,32 @@
   }
   .wrap { max-width: 760px; margin: 0 auto; }
 
-  /* header: the mark once, the name once */
-  header {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding-bottom: 26px;
-    border-bottom: 1px solid #2a2c31;
-  }
-  .mark { flex: 0 0 auto; }
-  .ident h1 {
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    line-height: 1;
-  }
-  .ident .dm {
-    margin-top: 8px;
+  /* THE HERO: the boundary b, touch-card law.
+     Left half crisp ink (the inside), right half felt
+     (the world, felt, not owned), the orange hairline between. */
+  .hero { position: relative; padding: 12px 0 34px; }
+  .hero .dm {
     font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
     font-size: 10px;
     letter-spacing: 3px;
     color: #4c4f57;
+    margin-bottom: 18px;
   }
+  .boundary { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; }
   .motto {
     margin-top: 26px;
     font-size: 14px;
     line-height: 1.55;
     color: #a9a7a4;
     max-width: 340px;
+    margin-left: auto; margin-right: auto;
     font-weight: 300;
+    text-align: center;
   }
 
-  /* section label: dot-matrix, data voice */
+  /* section labels: dot-matrix data voice */
   .seclab {
-    margin: 40px 0 16px;
+    margin: 44px 0 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -65,29 +57,24 @@
   }
   .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin-left: 14px; }
 
-  /* panels: matte glass cards on hairlines */
+  /* panels: matte cards on hairlines */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 12px;
   }
-  a.card {
+  .card {
     position: relative;
-    display: block;
     background: #16181c;
     border: 1px solid #2a2c31;
     border-radius: 12px;
     padding: 18px 18px 16px;
-    text-decoration: none;
-    color: inherit;
-    transition: border-color 0.2s, background 0.2s, transform 0.15s;
   }
+  a.card { display: block; text-decoration: none; color: inherit;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s; }
   a.card:hover, a.card:active {
-    border-color: #4c4f57;
-    background: #191b20;
-    transform: translateY(-1px);
+    border-color: #4c4f57; background: #191b20; transform: translateY(-1px);
   }
-  a.card.soon { opacity: 0.55; }
   .card .dm {
     font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
     font-size: 9.5px;
@@ -110,16 +97,7 @@
     letter-spacing: 1.5px;
     color: #4c4f57;
   }
-  /* the status dot: restrained, in the gray voice */
-  .dot {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 5px; height: 5px;
-    border-radius: 50%;
-    background: #4c4f57;
-  }
-  .dot.live { background: #e8e6e3; }
+  .card.soon { opacity: 0.55; }
 
   footer {
     margin-top: 60px;
@@ -136,34 +114,50 @@
     color: #4c4f57;
   }
   @media (max-width: 420px) {
-    .ident h1 { font-size: 26px; }
-    .mark svg { width: 44px; height: 44px; }
+    .boundary { width: min(100%, 280px); }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header>
-    <div class="mark">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52">
-        <g fill="none" stroke="#f0704d" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20,8 V56" stroke-width="4.5"/>
-          <path d="M20,28 V46 Q20,56 30,56 H42 Q52,56 52,46 V28" stroke-width="4.5"/>
-          <path d="M30,44 H42" stroke-width="3.4"/>
-        </g>
-      </svg>
-    </div>
-    <div class="ident">
-      <h1>b</h1>
-      <div class="dm">THE NET &middot; WELCOME</div>
-    </div>
-  </header>
+  <div class="hero">
+    <div class="dm">THE NET &middot; WELCOME</div>
 
-  <p class="motto">Broad in focus, relentless in standard. Everything below is live and current.</p>
+    <!-- THE BOUNDARY b: crisp inside, felt outside, the orange hairline -->
+    <svg class="boundary" xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 340 300" role="img" aria-label="b">
+      <defs>
+        <clipPath id="leftHalf"><rect x="0" y="0" width="170" height="300"/></clipPath>
+        <clipPath id="rightHalf"><rect x="170" y="0" width="170" height="300"/></clipPath>
+        <filter id="felt" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.7"
+                        numOctaves="2" seed="11" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+        </filter>
+      </defs>
+      <!-- inside: crisp ink -->
+      <text x="170" y="235" text-anchor="middle" clip-path="url(#leftHalf)"
+            font-family="Georgia, 'Times New Roman', serif" font-size="250"
+            font-weight="bold" fill="#e8e6e3">b</text>
+      <!-- outside: the world, felt, never owned -->
+      <g filter="url(#felt)">
+        <text x="170" y="235" text-anchor="middle" clip-path="url(#rightHalf)"
+              font-family="Georgia, 'Times New Roman', serif" font-size="250"
+              font-weight="bold" fill="#4c4f57">b</text>
+      </g>
+      <!-- the boundary itself: the one orange on this surface -->
+      <line x1="170" y1="18" x2="170" y2="262" stroke="#f0704d" stroke-width="1.5"/>
+    </svg>
 
-  <div class="seclab"><span class="dm">DISPLAY</span><span class="rule"></span></div>
-  <div class="grid" id="grid"></div>
+    <p class="motto">Broad in focus, relentless in standard. The work, below, live.</p>
+  </div>
+
+  <div class="seclab"><span class="dm">APPS</span><span class="rule"></span></div>
+  <div class="grid" id="apps"></div>
+
+  <div class="seclab"><span class="dm">BUILT TOOLS</span><span class="rule"></span></div>
+  <div class="grid" id="tools"></div>
 
   <footer>
     <span class="dm">b</span>
@@ -172,39 +166,93 @@
 
 </div>
 <script>
-  // THE CATALOG: one entry per panel. New prototype = new folder
-  // in this repo + one entry here. The board updates on refresh.
-  const PANELS = [
+  // THE CATALOG. Apps first, then the built tools. Real entries only.
+  const APPS = [
     {
-      href: "/urlhosting/first-light/",
-      tag: "POSTCARD",
-      title: "first light",
-      desc: "Animated sunrise: sea, god rays, caustics, one boat. The caption types itself while the sunrise holds its breath.",
-      date: "DEC 2026",
-      live: true
+      href: null, tag: "APP / MACOS", title: "WERK",
+      desc: "The work console. Multi-pane operations on one matte surface.",
+      date: "IN BUILD", live: false
     },
     {
-      href: "/urlhosting/website-frame/",
-      tag: "WEBSITE",
-      title: "website frame",
-      desc: "The frame of the eventual website, built here first as a live mockup. Activates when the first draft lands.",
-      date: "PENDING",
-      live: false
+      href: null, tag: "APP / IOS", title: "MOBIL",
+      desc: "The pocket. The net's state, in reach when away from the desk.",
+      date: "IN BUILD", live: false
+    },
+    {
+      href: null, tag: "APP / MACOS", title: "TRACK",
+      desc: "Standalone machine-state readout, born from the spectrum.",
+      date: "IN BUILD", live: false
     }
   ];
-  const grid = document.getElementById('grid');
-  for (const p of PANELS) {
-    const a = document.createElement('a');
-    a.className = 'card' + (p.live ? '' : ' soon');
-    a.href = p.href;
-    a.innerHTML =
-      '<span class="dot' + (p.live ? ' live' : '') + '"></span>' +
-      '<div class="dm">' + p.tag + '</div>' +
-      '<h2>' + p.title + '</h2>' +
-      '<p>' + p.desc + '</p>' +
-      '<div class="stat">' + p.date + '</div>';
-    grid.appendChild(a);
+  const TOOLS = [
+    {
+      href: null, tag: "OPTICS", title: "ray studio",
+      desc: "2D optics bench: real reflection, refraction, Snell, TIR and Fresnel. Draggable mirrors, glass and sources.",
+      date: "BUILT / SELFTEST PASS", live: false
+    },
+    {
+      href: null, tag: "ENGINE", title: "consult engine",
+      desc: "Multi-brain round engine: verdicts with receipts, adversarial rounds, selftest isolation.",
+      date: "BUILT / GREEN", live: false
+    },
+    {
+      href: null, tag: "QA", title: "code crosscheck",
+      desc: "Code verification pass with its own selftest lane.",
+      date: "BUILT", live: false
+    },
+    {
+      href: null, tag: "SCANNER", title: "gridlock",
+      desc: "Drone-scanner engine with a command view. Passive reception only.",
+      date: "BUILT", live: false
+    },
+    {
+      href: null, tag: "SIM", title: "identity scale sim",
+      desc: "Identity-count tiers with priced-lane economics. 9/9 selftest.",
+      date: "BUILT", live: false
+    },
+    {
+      href: null, tag: "SIM", title: "equilibrium sweep",
+      desc: "Full n=1..300 sweep, coverage and reserve equilibria. 13/13 selftest.",
+      date: "BUILT", live: false
+    },
+    {
+      href: null, tag: "GOVERN", title: "receipt tracker",
+      desc: "Real-time spend safeguard: warning gate, law caps, ledger reconciliation. 10/10.",
+      date: "BUILT / LIVE", live: false
+    },
+    {
+      href: null, tag: "ROUTER", title: "zero-first router",
+      desc: "Deterministic lanes first, priced lanes last, 24/7 cost model. 10/10.",
+      date: "BUILT / LIVE", live: false
+    },
+    {
+      href: null, tag: "AUTOMATION", title: "one-pass",
+      desc: "The recurring flows automated in one pass, audit-before-write, all-or-nothing.",
+      date: "BUILT / LIVE", live: false
+    }
+  ];
+  function render(list, mount) {
+    const grid = document.getElementById(mount);
+    for (const p of list) {
+      let el;
+      if (p.href) {
+        el = document.createElement('a');
+        el.className = 'card' + (p.live ? '' : ' soon');
+        el.href = p.href;
+      } else {
+        el = document.createElement('div');
+        el.className = 'card' + (p.live ? '' : ' soon');
+      }
+      el.innerHTML =
+        '<div class="dm">' + p.tag + '</div>' +
+        '<h2>' + p.title + '</h2>' +
+        '<p>' + p.desc + '</p>' +
+        '<div class="stat">' + p.date + '</div>';
+      grid.appendChild(el);
+    }
   }
+  render(APPS, 'apps');
+  render(TOOLS, 'tools');
 </script>
 </body>
 </html>
