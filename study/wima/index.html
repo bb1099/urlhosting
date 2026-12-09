@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#121316" />
+<title>b / study / Wirtschaftsmathematik</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #121316; }
+  body {
+    min-height: 100vh; background: #121316; color: #e8e6e3;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: max(30px, env(safe-area-inset-top)) 22px 70px;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+  .watermark {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 640px); height: auto; z-index: 0;
+    pointer-events: none; opacity: 0.9;
+  }
+  .hero { display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 34px 0 26px; }
+  .seclab { margin: 72px 0 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .seclab .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px; letter-spacing: 3px; color: #4c4f57; }
+  .seclab h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin: 0 16px; align-self: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card { position: relative; background: #16181c; border: 1px solid #2a2c31;
+    border-radius: 14px; overflow: hidden; }
+  a.card { display: block; text-decoration: none; color: inherit;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+  a.card:hover, a.card:active { border-color: #4c4f57; background: #191b20; transform: translateY(-2px); }
+  .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; background: #1a1c20;
+    border-bottom: 1px solid #2a2c31; }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .body { padding: 15px 16px 14px; }
+  .card .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 2.5px; color: #4c4f57; margin-bottom: 8px; }
+  .card h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.1px; }
+  .card p { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #a9a7a4; font-weight: 300; }
+  .card .stat { margin-top: 12px; font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 1.5px; color: #4c4f57; }
+  .card.soon { opacity: 0.62; }
+  .quiet { max-width: 420px; margin: 20px auto 0; font-size: 13px; line-height: 1.6;
+    color: #a9a7a4; font-weight: 300; text-align: center; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #2a2c31;
+    display: flex; justify-content: space-between; align-items: center; }
+  footer .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px; letter-spacing: 2px; color: #4c4f57; }
+
+  .pack { max-width: 820px; margin: 0 auto; }
+  .pack h1 { font-size: 24px; margin: 26px 0 10px; letter-spacing: -0.4px; }
+  .pack h2 { font-size: 19px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2c31; }
+  .pack h3 { font-size: 16px; margin: 26px 0 8px; color: #d4d2cf; }
+  .pack h4 { font-size: 14px; margin: 20px 0 6px; color: #a9a7a4; }
+  .pack p { margin: 8px 0; font-size: 14px; line-height: 1.65; color: #c8c6c3; font-weight: 300; }
+  .pack li { margin: 5px 0; font-size: 14px; line-height: 1.6; color: #c8c6c3; font-weight: 300; }
+  .pack blockquote { margin: 14px 0; padding: 12px 16px; border-left: 2px solid #f0704d;
+    background: #16181c; border-radius: 0 10px 10px 0; font-size: 13px; color: #a9a7a4; }
+  .pack table.md { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12.5px; }
+  .pack table.md th, .pack table.md td { border: 1px solid #2a2c31; padding: 8px 10px; text-align: left; color: #c8c6c3; font-weight: 300; }
+  .pack table.md th { background: #1a1c20; color: #e8e6e3; font-weight: 600; }
+  .pack code { font-family: "IBM Plex Mono", Menlo, monospace; font-size: 12px; background: #1a1c20; padding: 1px 5px; border-radius: 4px; color: #d4d2cf; }
+  .pack a { color: #f0704d; text-decoration: none; }
+  .back { display: inline-block; margin: 20px 0 0; font-family: "IBM Plex Mono", Menlo, monospace;
+    font-size: 10px; letter-spacing: 2px; color: #4c4f57; }
+  .back:hover { color: #a9a7a4; }
+</style>
+</head>
+<body>
+<svg class="watermark" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 340 300" role="presentation" aria-hidden="true">
+  <defs>
+    <clipPath id="wl"><rect x="0" y="0" width="170" height="300"/></clipPath>
+    <clipPath id="wr"><rect x="170" y="0" width="170" height="300"/></clipPath>
+    <filter id="wf" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7"
+                    numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+    </filter>
+  </defs>
+  <text x="170" y="235" text-anchor="middle" clip-path="url(#wl)"
+        font-family="Georgia, serif" font-size="250" font-weight="bold"
+        fill="#1d1f24">b</text>
+  <g filter="url(#wf)">
+    <text x="170" y="235" text-anchor="middle" clip-path="url(#wr)"
+          font-family="Georgia, serif" font-size="250" font-weight="bold"
+          fill="#1d1f24">b</text>
+  </g>
+  <line x1="170" y1="18" x2="170" y2="262" stroke="#22141a" stroke-width="1.5"/>
+</svg>
+<div class="wrap">
+<div style="display:flex;flex-direction:column;align-items:center;padding-top:34px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="56" height="49" role="img" aria-label="b"><defs><clipPath id="hl"><rect x="0" y="0" width="170" height="300"/></clipPath><clipPath id="hr"><rect x="170" y="0" width="170" height="300"/></clipPath><filter id="hf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs><text x="170" y="235" text-anchor="middle" clip-path="url(#hl)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#e8e6e3">b</text><g filter="url(#hf)"><text x="170" y="235" text-anchor="middle" clip-path="url(#hr)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#4c4f57">b</text></g><line x1="170" y1="18" x2="170" y2="262" stroke="#f0704d" stroke-width="1.5"/></svg></div>
+<a class="back" href="/urlhosting/study/"><< THE STUDY BOARD</a>
+<div class="pack">
+<h1>Wirtschaftsmathematik (7316021) — The Full Pack</h1>
+<blockquote>Canon: verified against Prof. Etschberger&#x27;s THAB WS 2026/27 script (tha.de/~ste/bwim_wima/). Sources: Etschberger script + exercises (primary), <a href="https://www.economicon.de/repository/mathe.html">ZAÖ economicon</a> (practice exam with solutions), <a href="https://www.bwl24.net/skripte/mathematik/">bwl24.net</a> (201 old exams). His archive of old exams: tha.de/~ste → &quot;Alte Klausuren&quot;.</blockquote>
+<h2>1. Module card</h2>
+<ul>
+<li>5 ECTS, 1st-semester Grundlagenmodul, BW/IM core</li>
+<li>Exam style at this house: 60–90 min written Klausur, calculators often NOT allowed (verify in Moodle), partial credit per step</li>
+<li>The five parts (Etschberger canon): Grundlagen (Arithmetik, Aussagenlogik/Beweise, Mengen/Abbildungen), Lineare Algebra (Matrizen, LGS, Inverse, Determinanten/Eigenwerte), Lineare Programme (Modell, graphisch, Simplex), Analysis (Folgen/Grenzwerte, Funktionen/Stetigkeit, Ableitung/Änderungsrate/Elastizität, Kurvendiskussion/Optimierung, Integration), Finanzmathematik (Zinsen, Renten, Äquivalenz)</li>
+</ul>
+<h2>2. The course simulated (13 weeks, how the semester actually runs it)</h2>
+<ol>
+<li>Arithmetik, Bruchrechnen, Prozentrechnung (Rückholrunde)</li>
+<li>Aussagenlogik: Junktoren, Wahrheitstabellen, Quantoren; Beweistechniken (direkt, Kontraposition, Widerspruch)</li>
+<li>Mengen, Abbildungen: Injektiv/Surjektiv/Bijektiv; Summen- und Produktzeichen</li>
+<li>Matrizen: Rechenregeln, Transposition, Einheitsmatrix</li>
+<li>Lineare Gleichungssysteme: Gauß, Zeilenstufenform, Lösbarkeit (eindeutig/unendlich/unlösbar)</li>
+<li>Inverse Matrix, Determinanten (2×2, 3×3, Laplace); Eigenwerte charakteristisches Polynom</li>
+<li>Lineare Programme: Aufstellen aus Textaufgabe, Ungleichungen, zulässige Region</li>
+<li>Graphische Lösung, Eckpunkte, Simplex-Algorithmus (Tableau)</li>
+<li>Folgen, Grenzwerte, Reihen; Zinseszenz als geometrische Reihe</li>
+<li>Funktionen, Stetigkeit; Ableitungsregeln (Produkt, Quotient, Kettenregel)</li>
+<li>Änderungsrate, Elastizität, Grenzwert des Differenzquotienten in BWL-Kontext</li>
+<li>Kurvendiskussion komplett: Extrema, Wendepunkte, Monotonie, Optimierte BWL-Anwendungen (Umsatz/Kosten/Gewinnmaximierung)</li>
+<li>Finanzmathematik: ein-/nachschüssig, Rentenendwert, Annuitätentilgung, Barwert; Integration (Stammfunktion, Flächen)</li>
+</ol>
+<h2>3. Topic deep-dives (exam-weight ordered)</h2>
+<h3>Elastizität (fast sicher drin)</h3>
+<p>Definition: ε = (dq/dp)·(p/q). |ε|&gt;1 elastisch, |ε|&lt;1 unelastisch. BWL reading: Preisänderung 1% → Mengenänderung ε%. Learn the interpretation sentence by heart.</p>
+<h3>Kurvendiskursion routine (immer gleiche Punkte)</h3>
+<ol>
+<li>Definitionsmenge 2. Ableitungen f&#x27;, f&#x27;&#x27; 3. Nullstellen f 4. Extrema (f&#x27;=0 + f&#x27;&#x27;-Test) 5. Wendepunkte (f&#x27;&#x27;=0 + Vorzeichenwechsel f&#x27;&#x27;) 6. Monotonietabelle 7. Verhalten ±∞.</li>
+</ol>
+<h3>Lineare Gleichungssysteme</h3>
+<p>Gauß in 3 Zeilenoperationen; special cases: Zeile 0=5 → unlösbar; 0=0 → infinitely many solutions (parameter). Always probe with a sample solution.</p>
+<h3>Lineare Programme / Simplex</h3>
+<p>Textaufgabe → Modell (Zielfunktion + Nebenbedingungen + Nichtnegativität) → graphisch: Eckpunkte der zulässigen Menge, Zielfunktion an jedem Eckpunkt, Maximum = Lösung. Simplex: Tableau, Pivotspalte (negativster Zielfunktionskoeffizient), Pivotzeile (Minimum-Test), bis keine negativen Koeffizienten mehr.</p>
+<h3>Finanzmathematik</h3>
+<ul>
+<li>Barwert: B = K/(1+i)^n; Endwert nachschüssige Rente: R·((1+i)^n − 1)/i</li>
+<li>Vorschüssig: Faktor (1+i) mal mehr</li>
+<li>Annuität: A = K·i/(1−(1+i)^−n)</li>
+<li>Äquivalenzprinzip: Zahlungen an einem Zeitpunkt vergleichen (immer!)</li>
+</ul>
+<h3>Eigenwerte &amp; Determinanten</h3>
+<p>det(A−λE)=0. For 2×2: λ² − Spur·λ + det = 0. Know one clean worked example by hand.</p>
+<h2>4. Presentation ideas (Referat/Hausarbeit-grade)</h2>
+<ol>
+<li><strong>Elastizität realer Märkte</strong>: Benzin vs. Avocados, warum Eco-Preise manchmal nicht wirken (Datenbank: Destatis)</li>
+<li><strong>Simplex im echten Produktionsbetrieb</strong>: eine kleine Möbelfirma, zwei Produkte, drei Maschinenstunden-Beschränkungen (selbst gerechnet)</li>
+<li><strong>Zinseszins und Rentenlücke</strong>: ab welchem Alter spart die 200-€-Rate welche Rente an ( Äquivalenzprinzip als roter Faden)</li>
+<li><strong>Die Mathematik der Impfquoten-Schwellen</strong>: einfache Modelle, Vorsicht, sauber abgegrenzt</li>
+</ol>
+<h2>5. SIMULIERTE ALT-KLAUSUR (60 Min, house style)</h2>
+<p><strong>Aufgabe 1 (Logik, 6 P).</strong> Konstruieren Sie die Wahrheitstabelle von (A ∧ B) → ¬A.</p>
+<p><em>Lösung:</em> A=B=wahre Prämisse → ¬A falsch → Implikation falsch; alle anderen Zeilen wahr. Tabelle mit 4 Zeilen: nur (A=w, B=w) ergibt f; sonst w.</p>
+<p><strong>Aufgabe 2 (LGS, 10 P).</strong> Lösen Sie vollständigen Gauß: x+y+z=6; 2x−y+z=3; x+2y−z=2.</p>
+<p><em>Lösung:</em> x=1, y=2, z=3. Prüfen: 1+2+3=6 ✓; 2−2+3=3 ✓; 1+4−3=2 ✓.</p>
+<p><strong>Aufgabe 3 (LP, 12 P).</strong> Maximize 40x+30y unter 2x+y≤8, x+y≤6, x,y≥0 graphisch.</p>
+<p><em>Lösung:</em> Eckpunkte (0,0)=0; (4,0)=160; (0,6)=180; (2,4)=200 ← Schnitt von 2x+y=8 mit x+y=6 (x=2,y=4). Maximum 200 bei (2,4).</p>
+<p><strong>Aufgabe 4 (Kurvendiskussion, 14 P).</strong> f(x)=x³−3x². Extrema, Wendepunkt, Monotonie.</p>
+<p><em>Lösung:</em> f&#x27;=3x(x−2): Hochpunkt (0|0) (f&#x27;&#x27;(0)=−6&lt;0), Tiefpunkt (2|−4) (f&#x27;&#x27;(2)=6&gt;0). Wendepunkt x=1 (f&#x27;&#x27;=6x−6=0), f(1)=−2. Steigend für x&lt;0 und x&gt;2, fallend 0&lt;x&lt;2.</p>
+<p><strong>Aufgabe 5 (Elastizität, 8 P).</strong> Nachfrage q(p)=100−2p. Berechnen Sie ε bei p=20 und interpretieren Sie.</p>
+<p><em>Lösung:</em> q(20)=60, ε=(−2)·(20/60)=−2/3. |ε|&lt;1: unelastisch; 1% Preiserhöhung senkt die Menge nur um 0,67%. Umsatz steigt bei Preiserhöhung.</p>
+<p><strong>Aufgabe 6 (Finanz, 10 P).</strong> Jährliche Einzahlung 1000 € nachschüssig, 5 Jahre, i=5%. Endwert? Und: Barwert von 2000 € in 3 Jahren?</p>
+<p><em>Lösung:</em> Endwert = 1000·((1,05⁵−1)/0,05) = 1000·(0,27628/0,05) = <strong>5525,63 €</strong>. Barwert = 2000/1,05³ = 2000/1,157625 = <strong>1727,67 €</strong>.</p>
+<h2>6. SIMULIERTE HAUPT-KLAUSUR (90 Min, difficulty up)</h2>
+<p><strong>A1 (8 P).</strong> Beweisen Sie per Widerspruch: √2 irrational (klassischer Prüfstoff; Skript Beweistechniken).</p>
+<p><em>Aus der Lösung:</em> Annahme √2=a/b, teilerfremd → 2b²=a² → a gerade, a=2k → b²=2k² → b gerade → Widerspruch zur Teilerfremdheit.</p>
+<p><strong>A2 (12 P).</strong> 3×3-Determinante von A = [[2,1,0],[1,3,1],[0,1,2]] per Regel von Sarrus; dann Eigenwerte.</p>
+<p><em>Lösung:</em> det = 2(6−1) −1(2−0) +0 = 10−2 = 8. Charakteristisch: Spur=7, det=8 → λ²-Anteil; Probieren λ=1: 8−7·1? λ³−7λ²+14λ−8. λ=1: 1−7+14−8=0 ✓ → Faktor; reste (λ−1)(λ²−6λ+8)=(λ−1)(λ−2)(λ−4). <strong>Eigenwerte 1, 2, 4.</strong></p>
+<p><strong>A3 (14 P).</strong> Simplex in Tableauform (ausführlich verlangt): Max 30x+20y s.t. x+2y≤8, 3x+2y≤12, x,y≥0.</p>
+<p><em>Lösung:</em> Graphisch prüfen: Ecken (0,4)=80, (4,0)=120, (2,3)=120+60=180 ← Schnitt x+2y=8 ∩ 3x+2y=12 → x=2,y=3. Maximum <strong>180</strong>. Tableau-Schritte müssen dahin konvergieren (2 Iterationen).</p>
+<p><strong>A4 (12 P).</strong> Umsatzfunktion p(x)=200−2x, Kosten K(x)=200+40x. Gewinnmaximierung komplett.</p>
+<p><em>Lösung:</em> U(x)=x·p(x)=200x−2x²; G=U−K=−2x²+160x−200; G&#x27;=−4x+160=0 → x=40; G&#x27;&#x27;=−4&lt;0 → Max. G(40)=−3200+6400−200=<strong>3000</strong> bei x=40.</p>
+<p><strong>A5 (10 P).</strong> Annuitätentilgung: Kredit 50 000 €, 4 %, 5 Jahre konstante Annuität, Jahresrate?</p>
+<p><em>Lösung:</em> A = 50000·0,04/(1−1,04⁻⁵). 1,04⁵≈1,21665 → A = 2000/(1−0,82193)=2000/0,17807 = <strong>11 232,28 €</strong> (Berechnung: 1/1,21665=0,82193). Restschuld-Plan Tabelle für volle Punktzahl.</p>
+<p><strong>A6 (6 P).</strong> Grenzwert: lim(x→∞) (3x²+5x)/(x²+7) und lim(n→∞) der geometrischen Reihe mit q=0,8, Start a=4.</p>
+<p><em>Lösung:</em> Erster: 3. Zweiter: Summe = a/(1−q) = 4/0,2 = <strong>20</strong>.</p>
+<h2>7. Strategy</h2>
+<ul>
+<li>Old exams (Etschberger archive) FIRST: do 3 before touching new theory</li>
+<li>Error log: every wrong step in one line, review log not the whole script</li>
+<li>Formelsammlung bauen (self-written, one page per part) — the act of writing is the studying</li>
+<li>Two clean passes: Dec (all topics once), Jan (Klausuren + weak topics only)</li>
+</ul>
+<h2>8. VOLLSTÄNDIGE KURSNOTIZEN (the semester in condensed notes)</h2>
+<h3>Teil 1: Grundlagen</h3>
+<ul>
+<li><strong>Aussagenlogik</strong>: Junktoren: ¬ (nicht), ∧ (und), ∨ (oder), → (impliziert), ↔ (äquivalent). A→B ist falsch NUR für A=w, B=f. De Morgan: ¬(A∧B)=¬A∨¬B. Quantoren ∀, ∃. Beweisarten: direkt (Voraussetzung → Folgerungskette → Behauptung), Kontraposition (¬B→¬A), Widerspruch (Annahme ¬A → Kontradiktion).</li>
+<li><strong>Mengen</strong>: Schnitt ∩, Verein ∪, Differenz \, Teilmenge ⊆. Abbildung f:A→B: injektiv (verschiedene Elemente → verschiedene Bilder), surjektiv (jedes B getroffen), bijektiv (beides; umkehrbar). Wichtig: |A∪B| = |A|+|B|−|A∩B|.</li>
+<li><strong>Summenzeichen</strong>: Σ von k=1 bis n von k = n(n+1)/2; geometrisch: Σ q^k von 0 bis n−1 = (q^n−1)/(q−1).</li>
+</ul>
+<h3>Teil 2: Lineare Algebra</h3>
+<ul>
+<li>Matrizen: A(m×n)·B(n×p) nur wenn Spaltenzahl von A = Zeilenzahl von B. AB ≠ BA im Allgemeinen! Transponieren: Zeilen↔Spalten. Einheitsmatrix E: A·E=A.</li>
+<li>LGS via Gauß: III Zeilenoperationen (Zeilen vertauschen, multiplizieren ≠0, addieren). Zeilenstufenform → Rückeinsetzen. Sonderfälle: 0=0 → eine freie Variable (∞ Lösungen); 0=5 → unlösbar.</li>
+<li>Inverse: A·A⁻¹=E, nur bei det≠0. 2×2: [[a,b],[c,d]]⁻¹ = 1/(ad−bc)·[[d,−b],[−c,a]].</li>
+<li>Determinante: 2×2: ad−bc. 3×3: Sarrus (Hauptdiagonalen minus Nebendiagonalen) oder Laplace.</li>
+<li>Eigenwerte: det(A−λE)=0 lösen. Für 2×2 gilt: λ² − Spur·λ + det = 0. Probe: Summe der Eigenwerte = Spur, Produkt = det.</li>
+</ul>
+<h3>Teil 3: Lineare Programme</h3>
+<ul>
+<li>Modell: max c·x u.d.B. A·x ≤ b, x ≥ 0. Aus Textaufgabe: Was wird produziert (x,y)? Ziel (Gewinn/Deckungsbeitrag je Einheit)? Restriktionen (Kapazitäten, Budget, Mindestmengen)?</li>
+<li>Graphisch: zulässige Menge = Schnitt aller Halbebenen; Optimum IMMER an einem Eckpunkt (Satz vom Eckpunkt). Ecken: Achsenabschnitte + Schnittlinien-Paare; Zielfunktionswert an JEDEM Eckpunkt auswerten.</li>
+<li>Simplex (Tableau): 1) Schlupfvariablen je ≤-Restriktion. 2) Pivotspalte: negativster Koeffizient in Zielfunktionszeile. 3) Pivotzeile: min(b_i/a_ij) mit a_ij&gt;0 (b/a-Test!). 4) Pivotisierung auf 1/Normierung, elimination bis nur Pivotelement bleibt. 5) Fertig, wenn Zielfunktionszeile keine negativen Koeffizienten mehr hat. 6) Lösung ablesen: Basisvariablen = b-Spalte, Nichtbasis = 0.</li>
+</ul>
+<h3>Teil 4: Analysis</h3>
+<ul>
+<li>Folgen/Grenzwerte: aₙ = q^n mit |q|&lt;1 → 0; Reihe Σq^n = 1/(1−q) für |q|&lt;1 (geometrische Reihe: Basis der Zinsrechnung!).</li>
+<li>Ableitungsregeln: (uv)&#x27;=u&#x27;v+uv&#x27;; (u/v)&#x27;=(u&#x27;v−uv&#x27;)/v²; Kettenregel (f(g(x)))&#x27;=f&#x27;(g(x))·g&#x27;(x). Standardableitungen: x^n→n·x^(n−1), e^x→e^x, ln(x)→1/x.</li>
+<li>Änderungsrate: f&#x27;(x₀) = Grenzwert des Differenzquotienten = momentane Änderung. BWL: Grenzkosten K&#x27;(x).</li>
+<li><strong>Elastizität</strong>: ε = f&#x27;(x)·(x/f(x)). Spezialfall Potenzfunktion f(x)=a·x^b: ε=b konstant! Interpretationssatz auswendig.</li>
+<li>Kurvendiskussion: siehe Routine (Abschnitt 3). Optimierung: G(x)=U(x)−K(x), G&#x27;(x)=0, G&#x27;&#x27;&lt;0 prüfen.</li>
+<li>Integration: Stammfunktion: x^n→x^(n+1)/(n+1), 1/x→ln|x|. Bestimmtes Integral = Fläche zwischen a und b.</li>
+</ul>
+<h3>Teil 5: Finanzmathematik</h3>
+<ul>
+<li>Zinssatz i (dezimal!), Laufzeit n. <strong>Endwert</strong>: K_n = K_0·(1+i)^n. <strong>Barwert</strong>: K_0 = K_n/(1+i)^n.</li>
+<li><strong>Nachschüssige Rente</strong> (Zahlung am Jahresende): Endwert R·((1+i)^n−1)/i; Barwert R·(1−(1+i)^−n)/i. <strong>Vorschüssig</strong>: alles ×(1+i).</li>
+<li><strong>Annuität</strong> (konstante Jahresrate, tilgt + verzinst): A = K·i/(1−(1+i)^−n). Restschuld: S_k = K·(1+i)^k − A·((1+i)^k−1)/i.</li>
+<li><strong>Äquivalenzprinzip</strong>: Zwei Zahlungsströme sind gleichwertig, wenn ihr Barwert (auf DENSELBEN Zeitpunkt) gleich ist. Immer zuerst den gemeinsamen Zeitpunkt wählen.</li>
+</ul>
+<h2>9. FLASHCARDS (30, front → back)</h2>
+<ol>
+<li>A→B falsch für? → A=w, B=f</li>
+<li>De Morgan für ¬(A∨B)? → ¬A∧¬B</li>
+<li>injektiv heißt? → verschiedene Urbilder → verschiedene Bilder</li>
+<li>|A∪B|? → |A|+|B|−|A∩B|</li>
+<li>Σ von k=1..n? → n(n+1)/2</li>
+<li>geometrische Reihe |q|&lt;1? → 1/(1−q)</li>
+<li>AB definiert wenn? → Spalten(A)=Zeilen(B)</li>
+<li>2×2-Inverse? → 1/(ad−bc)·[[d,−b],[−c,a]]</li>
+<li>LGS 0=5 heißt? → unlösbar</li>
+<li>LGS 0=0 heißt? → freie Variable, unendlich viele Lösungen</li>
+<li>Sarrus gilt für? → 3×3-Determinanten</li>
+<li>Eigenwerte via? → det(A−λE)=0; 2×2: λ²−Spurλ+det=0</li>
+<li>Summe Eigenwerte =? → Spur; Produkt = det</li>
+<li>Satz vom Eckpunkt? → Optimum eines LP liegt an einem Eckpunkt</li>
+<li>Pivotspalte? → negativster Zielfunktionskoeffizient</li>
+<li>Pivotzeilen-Test? → min(b_i/a_ij) für a_ij&gt;0</li>
+<li>f(x)=x³ Ableitung? → 3x²</li>
+<li>Kettenregel? → f&#x27;(g(x))·g&#x27;(x)</li>
+<li>Elastizität? → f&#x27;(x)·x/f(x); Potenzfunktion: = Exponent</li>
+<li>|ε|&lt;1 heißt? → unelastisch, Umsatz steigt bei Preiserhöhung</li>
+<li>Wendepunkt-Bedingung? → f&#x27;&#x27;=0 UND Vorzeichenwechsel von f&#x27;&#x27;</li>
+<li>Max 2. Ableitung? → f&#x27;&#x27;(x₀)&lt;0</li>
+<li>Grenzkosten? → K&#x27;(x)</li>
+<li>Endwert nachschüssige Rente? → R·((1+i)^n−1)/i</li>
+<li>Vorschüssig vs nachschüssig? → Faktor (1+i) mehr</li>
+<li>Barwert 2000€ in 3 Jahren bei 5%? → 1727,67 €</li>
+<li>Annuitätenformel? → A = K·i/(1−(1+i)^−n)</li>
+<li>Äquivalenzprinzip? → Barwerte auf denselben Zeitpunkt vergleichen</li>
+<li>√2 irrational — Beweisart? → Widerspruch</li>
+<li>(1,05)³ auswendig? → 1,157625</li>
+</ol>
+<h2>10. KLAUSUR 3 — ENDKLAUSUR-SIMULATION (90 Min, alles gemischt, Prüfungsniveau)</h2>
+<p><strong>E1 (10 P).</strong> Zeigen Sie: Für f(x)=x·e^x gilt f&#x27;(x)=e^x(1+x) und bestimmen Sie Extrema + Monotonie.</p>
+<p><em>Lösung:</em> Produktregel: e^x+x·e^x=e^x(1+x). f&#x27;=0 ⟺ x=−1. f&#x27;&#x27;(x)=e^x(2+x): f&#x27;&#x27;(−1)=e^(−1)&gt;0 → Minimum bei (−1|−1/e≈−0,368). Fallend x&lt;−1, steigend x&gt;−1.</p>
+<p><strong>E2 (12 P).</strong> Ein Betrieb produziert x Einheiten A und y Einheiten B. Deckungsbeiträge: 50€/A, 40€/B. Maschine 1: 2x+y≤10; Maschine 2: x+3y≤15; x,y≥0. Bestimmen Sie das Optimum (graphisch ODER Simplex) und den Wert.</p>
+<p><em>Lösung:</em> Ecken: (5,0)=250; (0,5)=200; Schnitt: 2x+y=10 ∩ x+3y=15 → x=3, y=4 (2·3+4=10 ✓, 3+12=15 ✓) → 150+160=310. (0,0)=0. <strong>Optimum (3,4) mit 310 €.</strong></p>
+<p><strong>E3 (10 P).</strong> Nachfrage p(x)=90−3x, Kosten K(x)=150+15x. Gewinngewinnoptimum, Preis, Gewinn.</p>
+<p><em>Lösung:</em> U=90x−3x²; G=−3x²+75x−150; G&#x27;=−6x+75=0 → x=12,5 → ganzzahlig prüfen x=12 (G=−432+900−150=318) und x=13 (G=−507+975−150=318) → beide 318 €; Preis p(12)=54 € (bzw. p(13)=51 €). G&#x27;&#x27;=−6&lt;0 ✓ Maximum.</p>
+<p><strong>E4 (8 P).</strong> Unternehmensbewertung: Zahlung 4000 € heute, 5000 € in 2 Jahren. Barwert beider bei i=4%? Plus: ab welchem i wären die beiden gleichwertig (exakt oder als Lösungsansatz)?</p>
+<p><em>Lösung:</em> BW=4000+5000/1,04²=4000+5000/1,0816=4000+4622,78=<strong>8622,78 €</strong>. Ansatz: 5000/(1+i)²=4000 → (1+i)²=1,25 → i=√1,25−1≈11,8%.</p>
+<p><strong>E5 (10 P).</strong> Matrix A=[[3,1],[2,4]]. Determinante, Inverse, Eigenwerte.</p>
+<p><em>Lösung:</em> det=12−2=10. A⁻¹=1/10·[[4,−1],[−2,3]]. Eigenwerte: λ²−7λ+10=0 → <strong>λ=2 und λ=5</strong> (Spur 7 ✓, det 10 ✓).</p>
+<p><strong>E6 (6 P).</strong> Begründen Sie in je 2 Sätzen: (a) Warum ist die Elastizität der Nachfrage für lebensnotwendige Güter betragsmäßig klein? (b) Warum prüft man beim LP nur die Eckpunkte?</p>
+<p><em>Lösung:</em> (a) Mengenreaktion auf Preis ist gering (kaum Substitute, kein Verzicht möglich) → |ε|&lt;1. (b) Lineare Zielfunktion auf konvexer Menge nimmt Extrema am Rand an; Ecken genügen, weil Niveau-Linien linear verschoben werden und zuerst einen Eckpunkt verlassen.</p>
+</div>
+<footer>
+<span class="dm">b / study</span>
+<span class="dm">WI SE 26/27 &middot; ALWAYS CURRENT</span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#121316" />
+<title>b / study / Sozialpsychologie</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #121316; }
+  body {
+    min-height: 100vh; background: #121316; color: #e8e6e3;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: max(30px, env(safe-area-inset-top)) 22px 70px;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+  .watermark {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 640px); height: auto; z-index: 0;
+    pointer-events: none; opacity: 0.9;
+  }
+  .hero { display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 34px 0 26px; }
+  .seclab { margin: 72px 0 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .seclab .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px; letter-spacing: 3px; color: #4c4f57; }
+  .seclab h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin: 0 16px; align-self: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card { position: relative; background: #16181c; border: 1px solid #2a2c31;
+    border-radius: 14px; overflow: hidden; }
+  a.card { display: block; text-decoration: none; color: inherit;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+  a.card:hover, a.card:active { border-color: #4c4f57; background: #191b20; transform: translateY(-2px); }
+  .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; background: #1a1c20;
+    border-bottom: 1px solid #2a2c31; }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .body { padding: 15px 16px 14px; }
+  .card .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 2.5px; color: #4c4f57; margin-bottom: 8px; }
+  .card h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.1px; }
+  .card p { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #a9a7a4; font-weight: 300; }
+  .card .stat { margin-top: 12px; font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 1.5px; color: #4c4f57; }
+  .card.soon { opacity: 0.62; }
+  .quiet { max-width: 420px; margin: 20px auto 0; font-size: 13px; line-height: 1.6;
+    color: #a9a7a4; font-weight: 300; text-align: center; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #2a2c31;
+    display: flex; justify-content: space-between; align-items: center; }
+  footer .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px; letter-spacing: 2px; color: #4c4f57; }
+
+  .pack { max-width: 820px; margin: 0 auto; }
+  .pack h1 { font-size: 24px; margin: 26px 0 10px; letter-spacing: -0.4px; }
+  .pack h2 { font-size: 19px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2c31; }
+  .pack h3 { font-size: 16px; margin: 26px 0 8px; color: #d4d2cf; }
+  .pack h4 { font-size: 14px; margin: 20px 0 6px; color: #a9a7a4; }
+  .pack p { margin: 8px 0; font-size: 14px; line-height: 1.65; color: #c8c6c3; font-weight: 300; }
+  .pack li { margin: 5px 0; font-size: 14px; line-height: 1.6; color: #c8c6c3; font-weight: 300; }
+  .pack blockquote { margin: 14px 0; padding: 12px 16px; border-left: 2px solid #f0704d;
+    background: #16181c; border-radius: 0 10px 10px 0; font-size: 13px; color: #a9a7a4; }
+  .pack table.md { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12.5px; }
+  .pack table.md th, .pack table.md td { border: 1px solid #2a2c31; padding: 8px 10px; text-align: left; color: #c8c6c3; font-weight: 300; }
+  .pack table.md th { background: #1a1c20; color: #e8e6e3; font-weight: 600; }
+  .pack code { font-family: "IBM Plex Mono", Menlo, monospace; font-size: 12px; background: #1a1c20; padding: 1px 5px; border-radius: 4px; color: #d4d2cf; }
+  .pack a { color: #f0704d; text-decoration: none; }
+  .back { display: inline-block; margin: 20px 0 0; font-family: "IBM Plex Mono", Menlo, monospace;
+    font-size: 10px; letter-spacing: 2px; color: #4c4f57; }
+  .back:hover { color: #a9a7a4; }
+</style>
+</head>
+<body>
+<svg class="watermark" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 340 300" role="presentation" aria-hidden="true">
+  <defs>
+    <clipPath id="wl"><rect x="0" y="0" width="170" height="300"/></clipPath>
+    <clipPath id="wr"><rect x="170" y="0" width="170" height="300"/></clipPath>
+    <filter id="wf" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7"
+                    numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+    </filter>
+  </defs>
+  <text x="170" y="235" text-anchor="middle" clip-path="url(#wl)"
+        font-family="Georgia, serif" font-size="250" font-weight="bold"
+        fill="#1d1f24">b</text>
+  <g filter="url(#wf)">
+    <text x="170" y="235" text-anchor="middle" clip-path="url(#wr)"
+          font-family="Georgia, serif" font-size="250" font-weight="bold"
+          fill="#1d1f24">b</text>
+  </g>
+  <line x1="170" y1="18" x2="170" y2="262" stroke="#22141a" stroke-width="1.5"/>
+</svg>
+<div class="wrap">
+<div style="display:flex;flex-direction:column;align-items:center;padding-top:34px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="56" height="49" role="img" aria-label="b"><defs><clipPath id="hl"><rect x="0" y="0" width="170" height="300"/></clipPath><clipPath id="hr"><rect x="170" y="0" width="170" height="300"/></clipPath><filter id="hf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs><text x="170" y="235" text-anchor="middle" clip-path="url(#hl)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#e8e6e3">b</text><g filter="url(#hf)"><text x="170" y="235" text-anchor="middle" clip-path="url(#hr)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#4c4f57">b</text></g><line x1="170" y1="18" x2="170" y2="262" stroke="#f0704d" stroke-width="1.5"/></svg></div>
+<a class="back" href="/urlhosting/study/"><< THE STUDY BOARD</a>
+<div class="pack">
+<h1>Sozialpsychologie (7316091) — The Full Pack</h1>
+<blockquote>Canon: module from the official Modulhandbuch WiPsy. Topic arrangement = classic German SozPsy Grundkurs (FAU/Würzburg/Mannheim structures). Sources: <a href="https://fsi.cs.fau.de/_media/pruefungen/sozialpsychologiezusammenfassung.pdf">FAU Zusammenfassung PDF</a> (free, full), <a href="http://roland-pfister.net/downloads/studium/GS_Sozialpsychologie.pdf">Pfister/Strack Mitschrift</a>, Studydrive M4. NOTE: Organisationslehre overlaps this canon (Motivation, Gruppen, Führung) — study once, use in both exams.</blockquote>
+<h2>1. Module card</h2>
+<ul>
+<li>5 ECTS; exam style: written Klausur, definitions + experiment recitation + application cases (&quot;Erklären Sie Verhalten X mit Theorie Y&quot;)</li>
+<li>Classic structure: Soziale Wahrnehmung und Attribution → Einstellungen → Konformität und Gehorsam → Gruppen → Intergruppenbeziehungen → Soziale Beziehungen (Helfen, Aggression)</li>
+</ul>
+<h2>2. The course simulated (13 weeks)</h2>
+<ol>
+<li>Was ist Sozialpsychologie? Grundbegriffe, soziale Situation, soziale Normen (Sherif Autokinetik)</li>
+<li>Soziale Wahrnehmung: Implizite Persönlichkeitstheorien, Halo-Effekt, Primacy/Recency (Asch)</li>
+<li>Attribution: Heider (naive Psychologie), Jones &amp; Davis (korrespondente Inferenz), Kelley (Kovariationsprinzip: Konsens, Distinktheit, Konsistenz)</li>
+<li>Attributionsfehler: Fundamental Attribution Error (Ross), Actor-Observer, self-serving; kognitive Ökonomie als Erklärung</li>
+<li>Einstellungen: Aufbau (kognitiv-affektiv-behavioral), Einstellungs-Verhaltens-Lücke, Messung (Likert, Bogadus? — soziale Distanz), Mere Exposure (Zajonc)</li>
+<li>Einstellungsänderung: Elaboration-Likelihood-Modell (Petty &amp; Cacioppo: zentrale vs. periphere Route), kognitive Dissonanz (Festinger &amp; Carlsmith 1$/20$)</li>
+<li>Konformität: Asch-Linien (75% mindestens einmal), Normative vs. informative Einflüsse, Minoritäteneinfluss (Moscovici)</li>
+<li>Gehorsam: Milgram (65% bis 450V), Bedingungen der Variation (Nähe, Autorität, Gruppe), ethische Kritik</li>
+<li>Soziale Facilitation (Zajonc: Anwesenheit → Erregung → dominante Reaktion), Social Loafing (Latané), Deindividuation</li>
+<li>Gruppen: Rollen, Normen, Kohäsion; Gruppenleistung: Prozessverlust, Brainstorming-Mythos</li>
+<li>Gruppenpolarisation (Myers), Groupthink (Janis: Symptome, Prävention), Sozialidentitätstheorie (Tajfel &amp; Turner: Kategorisierung → Identifikation → Vergleich)</li>
+<li>Intergruppenkonflikte: Realistic Conflict Theory (Sherif Räuber-Höhle), Vorurteile, Kontakt-Hypothese (Allport)</li>
+<li>Prosoziales Verhalten: Latané &amp; Darley (5-Stufen-Modell des Hilfeleistens, Zuschauer-Effekt), Aggression (Frustrations-Aggressions-Hypothese, Bandura Bobo Doll)</li>
+</ol>
+<h2>3. Topic deep-dives (exam-weight ordered)</h2>
+<h3>The experiment canon (know all cold: who, what varied, what measured, result, criticism)</h3>
+<table class="md">
+<tr><th>Experiment</th><th>Kernbefund</th></tr>
+<tr><td>Sherif Autokinetik</td><td>Normen entstehen ohne Diskussion</td></tr>
+<tr><td>Asch Linien</td><td>~75% konform mindestens 1×; ein Dissident halbiert Konformität</td></tr>
+<tr><td>Milgram Variationsreihe</td><td>65% voller Gehorsam; Nähe &amp; Autorität modulieren stark</td></tr>
+<tr><td>Festinger &amp; Carlsmith</td><td>1$ &gt; 20$ für Einstellungsänderung (Dissonanz)</td></tr>
+<tr><td>Zajonc Kakerlaken</td><td>bloße Anwesenheit: leichtes schneller, schweres schlechter</td></tr>
+<tr><td>Latané Schreit-Experiment</td><td>je mehr Zuschauer, desto seltener Hilfe (Bystander)</td></tr>
+<tr><td>Tajfel Minimal Groups</td><td>bloße Kategorisierung → Ingroup-Favorisierung</td></tr>
+<tr><td>Sherif Räuber-Höhle</td><td>kooperative Ziele reduzieren Feindschaft</td></tr>
+</table>
+<h3>ELM (fast guaranteed as application question)</h3>
+<p>Zentrale Route: starke Argumente + Motivation + Fähigkeit → stabile Einstellung. Periphere Route: Oberflächenreize (Attraktivität, Autorität, Viele-Argumente-Heuristik) → labile Einstellung. Apply: Werbung, Gesundheitskampagnen, seine eigene StudyHub-Kommunikation.</p>
+<h3>Kelley Kovariationsprinzip (always with the example)</h3>
+<p>Konsens (tun es alle?), Distinktheit (nur hier?), Konsistenz (immer?). Person-Situation-Attribution ableitbar. Lernen mit einer konkreten Tabelle: Lisa lacht über Witz nur bei Tim, alle lachen dort, jeden Freitag → Ding (der Witz/Tim).</p>
+<h3>Sozialidentitätstheorie as the net&#x27;s own frame</h3>
+<p>Kategorisierung → Identifikation → Vergleich (mit Ingroup-Favorisierung). Kann auf Organisationen (WERK als Ingroup) angewandt werden — exam-ready application case.</p>
+<h3>Dissonanz with the 1$/20$ logic</h3>
+<p>Kognitive Dissonanz unangenehm → Reduktion durch Einstellungsänderung, wenn Verhalten salient und keine externe Rechtfertigung (zu wenig Geld) existiert. Anwendung: Nachkauf-Dissonanz, Aufwands-Falle (&quot;sunk cost&quot; als Dissonanzphänomen lesbar).</p>
+<h2>4. Presentation ideas</h2>
+<ol>
+<li><strong>Zuschauer-Effekt in der Stadt</strong>: Feldexperiment-Design (ethisch sauber) am echten Beispiel</li>
+<li><strong>Milgram 2026</strong>: wurde die Menschheit besser? Replikationen (Burger 2009: ~70% bis 150V), ethische Grenzen</li>
+<li><strong>WERK als Fallstudie Sozialidentität</strong>: Ingroup-Mechanik in einer Arbeitsumgebung (Net-Bezug, anonymisiert)</li>
+<li><strong>Werbepsychologie mit ELM</strong>: drei reale Kampagnen sortiert nach Route</li>
+<li><strong>Gruppenpolarisierung in Online-Netzwerken</strong>: algorithmische Verstärkung als Beschleuniger klassischer Mechanik</li>
+</ol>
+<h2>5. SIMULIERTE ALT-KLAUSUR (60 Min)</h2>
+<p><strong>S1 (8 P).</strong> Definieren Sie den Fundamental Attribution Error und nennen Sie ein Beispiel sowie eine kulturelle Grenze.</p>
+<p><em>Lösung:</em> Überschätzen dispositioneller vs. Unterschätzen situativer Ursachen fremden Verhaltens; Beispiel: Stolpern → &quot;tollpatschig&quot; statt Stufe; Grenze: ostasiatische Kulturen stärker situational (Nisbett).</p>
+<p><strong>S2 (8 P).</strong> ELM: Skizzieren Sie beide Routen mit je drei Faktoren und einer Folge für die Stabilität der Einstellung. (siehe Deep-dive; volle Punkte für Werbebeispiel auf beiden Routen)</p>
+<p><strong>S3 (10 P).</strong> Milgram: Aufbau, Kernergebnis, zwei Variationen mit Wirkung.</p>
+<p><em>Lösung:</em> Einkleidung Lernexperiment; Lehrer gibt Schocks; 65% bis 450V. Nähe des Opfers → Gehorsam sinkt (40%); Autorität abwesend (telefonisch) → stark sinkend; zwei widersprechende Peers → Abbruch. Kritik: ethische Standards, ökologische Validität der Einkleidung.</p>
+<p><strong>S4 (8 P).</strong> Zuschauer-Effekt: Latané/Darley 5-Stufen + warum更多 Zuschauer helfen seltener (Diffusion der Verantwortung + Pluralistische Ignoranz).</p>
+<p><em>Lösung:</em> Bemerken → Interpretation als Notlage → Verantwortung → Kompetenz → Umsetzung; bei mehreren: Verantwortungsdiffusion, sozialer Vergleich der Interpretation.</p>
+<p><em>*S5 (8 P).</em> Sozialidentitätstheorie: drei Prozesse + Minimal-Group-Befund in 2 Sätzen.</p>
+<p><em>Lösung:</em> Kategorisierung, Identifikation, Vergleich; Tajfel: willkürliche Gruppenzuweisung reicht für Ingroup-Favorisierung bei minimalen Kategorien.</p>
+<p><em>*S6 (8 P).</em> Anwendung: Ein Team bügelt kritische Feedback-Runden ab und entscheidet rushing zu riskant (Fall schildern). Erklären Sie mit Groupthink (3 Symptome + 1 Prävention).</p>
+<p><em>Lösung:</em> Symptome z.B. Illusion der Unverwundbarkeit, Selbstzensur, Mindguard; Prävention: kritische Rolle, externe Bewertung, anonyme Inputkanäle.</p>
+<h2>6. SIMULIERTE HAUPT-KLAUSUR (90 Min)</h2>
+<p><em>*H1 (14 P).</em> Konformität vs. Gehorsam: kontrastieren Sie beide (Quelle des Einflusses, Mechanik, Klassiker, je eine Bedingung, die den Effekt bricht) in einer Tabelle.</p>
+<p><em>Lösung:</em> Konformität: Peer-Gruppe, normativer/informativer Einfluss, Asch, bricht mit Dissident; Gehorsam: als legitim empfundete Autorität, agency shift (&quot;ich tue nur meine Pflicht&quot;), Milgram, bricht mit verweigernden Peers/fehlender Präsenz der Autorität.</p>
+<p><em>*H2 (12 P).</em> Designen Sie eine Kampagne für mehr Klausur-Anmeldung bei Studierenden mit ELM: eine zentrale-Routen- und eine periphere-Routen-Variante, Messplan, erwartete Unterschiede.</p>
+<p><em>Leitfaden:</em> Zentrale: Faktenkampagne zu Studiengebühren-Äquivalent/Nachteilsrechnung, hohe Involvierungs-Gruppe; periphere: attraktive Boten, Social Proof. Messung: Anmeldequote 4 Wochen. Erwartung: zentrale stabiler über Zeit.</p>
+<p><em>*H3 (12 P).</em> Festinger &amp; Carlsmith im Detail: Design, drei Bedingungen, Results (1$ vs 20$ vs Kontrolle), dissonanztheoretische Erklärung, Alternative (self-perception, Bem).</p>
+<p><em>Lösung:</em> 1$/20$/Kontrolle für &quot;Lüge über langweilige Aufgabe&quot;; 1$-Gruppe berichtet mehr Freude (Einstellungsänderung, da unzureichende externe Rechtfertigung); Bem: Menschen schließen aus eigenem Verhalten auf Einstellungen — beide Theorien decken Teile der Datenlage (spätere Auflösung: Dissonanz bei gesichtswahrender Begründung, Self-Perception bei ambivalenten Einstellungen).</p>
+<p><em>*H4 (10 P).</em> Social Loafing: Befund (Latané Ziehen-Seil: Kraftverlust bei Illusion der Gruppe), zwei Bedingungen gegen Loafing, Übertragung auf Online-Teamarbeit.</p>
+<p><em>Lösung:</em> Identifizierbare Leistung, Aufgabenwert, Kohäsion; Online: Contribution-Tracking gegen Anonymität ist die direkte Übersetzung.</p>
+<p><em>*H5 (12 P).</em> Vorurteile: Realistic Conflict Theory (Sherif) vs. Sozialidentitätstheorie als Erklärungen — Vergleich am Räuber-Höhle-Experiment + eine Intervention, die beide Theorien befriedigt (übergeordnete kooperative Ziele; Kontakt auf Augenhöhe).</p>
+<p><em>Lösung:</em> RCT: Interessenkonflikt um Ressourcen; SIT: Kategorisierung genügt. Räuberhöhle zeigt beides: Kategorisierung startet, Zielkonflikt verschärft, kooperative Ziele (gemeinsamer Bus) heilen.</p>
+<p><em>*H6 (8 P).</em> Begriffsdiagnostik in 6 Sätzen: soziale Rolle, soziale Norm, sozialer Vergleich (Festinger), Halo, Deindividuation, Empathie-Altruismus (Batson).</p>
+<p><em>Kurzlösung:</em> Rolle: erwartetes Verhaltensmuster an Position; Norm: geteilte Erwartung; Vergleich: Selbstbewertung über andere; Halo: ein Merkmal färbt alles; Deindividuation: Anonymität → Normabschwächung; Batson: echtes Mitgefühl kann altruistisch motivieren (vs. negative-state relief).</p>
+<h2>7. Strategy</h2>
+<ul>
+<li>Experiment table is the core asset: recite by card (name → setup → result → criticism)</li>
+<li>Pair-learn with Bio/Psych where operant conditioning and observation learning overlap</li>
+<li>For application questions: ALWAYS name the theory first, then 2 mechanisms, then map onto the case</li>
+<li>Old FAU summary as final-week compression read</li>
+</ul>
+<h2>8. VOLLSTÄNDIGE KURSNOTIZEN (the semester in condensed notes)</h2>
+<h3>Block A: Soziale Wahrnehmung und Attribution</h3>
+<ul>
+<li><strong>Historie in 3 Sätzen</strong> (FAU-canon opening): Ringelmann (1913) Leistungsminderung in Gruppen; 1908 erste Lehrbücher (Ross, McDougall); Konsolidierung nach WWII mit den großen Experimenten. Prüfung mag diese Verortung als Einstiegsfrage.</li>
+<li><strong>Implizite Persönlichkeitstheorien</strong>: Aus einem Merkmal auf andere geschlossen (warm→freundlich), Halo (ein positives Merkmal überstrahlt alles), Primacy-Effekt bei der Eindrucksbildung (Asch: spätere Infos werden in das Erstbild integriert).</li>
+<li><strong>Heider</strong>: naiver Psychologe; interne (Person) vs. externe (Situation) Ursachen; Handeln = Funktion von Person × Umwelt.</li>
+<li><strong>Jones &amp; Davis (korrespondente Inferenz)</strong>: Wahlverhalten verrät Disposition, wenn es frei gewählt, ungewöhnlich und sozial unerwünscht ist.</li>
+<li><strong>Kelley (Kovariation)</strong>: Konsens (alle?), Distinktheit (nur hier?), Konsistenz (immer?). 3×ja → situational; 1×ja (nur Person) → dispositional. Lerntabelle mit Lisa-Beispiel.</li>
+<li><strong>Fehler</strong>: Fundamental Attribution Error (Ross: situational übersehen bei Fremden), Actor-Observer-Divergenz (bei sich selbst mehr situational), Self-serving (Erfolg intern, Misserfolg extern), kulturelle Modulation (Ostasien stärker situational).</li>
+</ul>
+<h3>Block B: Einstellungen</h3>
+<ul>
+<li><strong>Aufbau</strong>: kognitiv (Gedanken), affektiv (Gefühle), behavioral (Absichten). Einstellungs-Verhaltens-Lücke: Vorhersage nur mittelmäßig ohne Spezifität (Ajzen: spezifische Verhaltensabsichten vorhersagen).</li>
+<li><strong>Messung</strong>: Thurstone, Likert (Zustimmungsskala), semantisches Differential (Osgood: gut-schlecht-Achsen), Bogalus soziale Distanz; verdeckte Maße (IAT) gegen soziale Erwünschtheit.</li>
+<li><strong>Mere Exposure</strong> (Zajonc): bloße Wiederholung steigert Sympathie (Klassiker: inchworm/gesichtsexperiment-Serie, aber auch Werbepsychologie).</li>
+<li><strong>ELM</strong>: zentrale Route (Argumentqualität × Involvement × Fähigkeit) → stabile, verhaltenswirksame Einstellung; periphere Route (Attraktivität, Autorität, Heuristiken) → labil. Prüfungsliebling: Kampagnen-Design.</li>
+<li><strong>Kognitive Dissonanz</strong> (Festinger): Inkonsistenz ist aversiv → Reduktion durch Einstellungsänderung/Verhaltensänderung/Neubewertung. Experimente: 1$/20$ (Festinger &amp; Carlsmith); Aufwands-Rechtfertigung (Aronson &amp; Mills: harte Initiationsriten → höhere Wertschätzung). Bems Self-Perception als konkurrierende Theorie kennen.</li>
+</ul>
+<h3>Block C: Konformität und Gehorsam</h3>
+<ul>
+<li><strong>Sherif (Autokinetik)</strong>: mehrdeutige Reize → Normen ohne Diskussion (informative Konformität).</li>
+<li><strong>Asch (Linien)</strong>: klare Reize → normative Konformität; 75% mindestens einmal, 37% aller kritischen Durchgänge; EIN Dissident halbiert die Rate; Gruppengröße: schon 3-4 genügt.</li>
+<li><strong>Milgram</strong>: Setup Lernexperiment; 65% bis 450V in Basisbedingung. Variationen: Nähe des Opfers (40%), Autorität abwesend, institutioneller Rahmen, zwei widersprechende Peers (10%). Deutung: agentic shift (Verantwortung an Autorität abgegeben), nicht Sadismus. Ethik: Debriefing-Standard heute daraus entstanden.</li>
+<li><strong>Moscovici (Minorität)</strong>: konsistente Minderheit kann Mehrheit bewegen (Konversion vs. Compliance).</li>
+</ul>
+<h3>Block D: Gruppen</h3>
+<ul>
+<li><strong>Soziale Facilitation</strong> (Zajonc): Anwesenheit → Erregung → dominante Reaktion besser/einfache Aufgaben schlechter/schwere (Kakerlaken-Experiment als Beweis, dass es nicht „komplexes Denken&quot; ist, sondern Erregung).</li>
+<li><strong>Social Loafing</strong> (Latané, Seilsziehen): Leistung sinkt, wenn individuelles Tun unidentifizierbar; Gegenmittel: Identifizierbarkeit, Aufgabenwert, Kohäsion.</li>
+<li><strong>Deindividuation</strong> (Zimbardo): Anonymität + Erregung → Normabschwächung; Netzwerk-Anonymität als moderne Lesart.</li>
+<li><strong>Gruppenpolarisation</strong>: Diskussion verschiebt die Gruppe in Richtung der vorbestehenden Tendenz (sozialer Vergleich + persuasive arguments als Doppelmechanik).</li>
+<li><strong>Groupthink</strong> (Janis, Bay of Pigs): Symptome: Illusion der Unverwundbarkeit, Selbstzensur, Mindguards, Stereotype der Außenseiter; Prävention: Teufelsanwalt-Rolle institutionalisieren, externe Bewertung, anonyme Inputs.</li>
+<li><strong>Sozialidentitätstheorie</strong> (Tajfel &amp; Turner): Kategorisierung → Identifikation → Vergleich; Minimal Groups genügen für Ingroup-Favorisierung. Optimales Distinktheitsstreben.</li>
+<li><strong>Intergruppenkonflikt</strong>: RCT (Sherif, Räuberhöhle: 3 Phasen: Gruppenbildung → Reibung → übergeordnete Ziele); Kontakthypothese (Allport: Kontakt unter Bedingungen: Statusgleichheit, Kooperation, gemeinsame Ziele, institutionelle Unterstützung).</li>
+</ul>
+<h3>Block E: Soziale Beziehungen</h3>
+<ul>
+<li><strong>Helfen</strong>: Latané &amp; Darley 5-Stufen + Bystander-Effekt (Verantwortungsdiffusion; Rauch-Experiment: allein 75% Hilfe, mit 3 weiteren 31%). Batson Empathie-Altruismus (echte Empathie → altruistisch) vs. negative-state relief (Ego-Reduktion).</li>
+<li><strong>Aggression</strong>: Frustrations-Aggressions-Hypothese (Dollard; Berkowitz: Näher-Moderatoren), soziales Lernen (Bandura: Bobo-Doll), Deindividuation; hot media-Debatte wissen, aber nicht konfliktfrei darstellen.</li>
+</ul>
+<h2>9. FLASHCARDS (30, front → back)</h2>
+<ol>
+<li>Ringelmann fand? → Leistungsminderung in Gruppen (1913)</li>
+<li>Halo? → ein Merkmal überstrahlt das Gesamtbild</li>
+<li>Primacy (Asch)? → frühe Infos wiegen Eindruck stärker</li>
+<li>Heider-Grundformel? → Verhalten = f(Person, Umwelt)</li>
+<li>Kelley 3 Infos? → Konsens, Distinktheit, Konsistenz</li>
+<li>FAE? → dispositional über- , situational unterbewertet</li>
+<li>Selbstwert-Dienstlicher Fehler? → Erfolg intern, Misserfolg extern</li>
+<li>Einstellung 3 Komponenten? → kognitiv, affektiv, behavioral</li>
+<li>E-V-Lücke erklärt durch? → fehlende Spezifität (Ajzen)</li>
+<li>Mere Exposure? → bloße Wiederholung → Sympathie</li>
+<li>ELM zentrale Route braucht? → Argumente + Involvement + Fähigkeit</li>
+<li>Periphere Route liefert? → labile, kurzfristige Einstellung</li>
+<li>1$-Experiment Befund? → weniger Geld → MEHR Einstellungsänderung</li>
+<li>Dissonanz-Reduktion 3 Wege? → Einstellung ändern, Verhalten ändern, Neubewerten</li>
+<li>Bem gegen Festinger? → Self-Perception (aus Verhalten auf Einstellung schließen)</li>
+<li>Asch Kernzahl? → 75% mind. 1× konform</li>
+<li>Ein Dissident bewirkt? → Konformitätsrate halbiert</li>
+<li>Sherif Autokinetik zeigt? → Normbildung bei mehrdeutigen Reizen</li>
+<li>Milgram Basiswert? → 65% bis 450V</li>
+<li>Milgram Opfernähe? → sinkt auf ~40%</li>
+<li>Zwei verweigernde Peers? → Gehorsam bricht (~10%)</li>
+<li>Agentic shift? → Verantwortungsübergabe an Autorität</li>
+<li>Moscovici? → konsistente Minderheit überzeugt (Konversion)</li>
+<li>Zajonc-Facilitation? → Anwesenheit → Erregung → dominante Reaktion</li>
+<li>Loafing-Gegenmittel? → identifizierbare Einzelleistung</li>
+<li>Janis-Symptom? → z.B. Selbstzensur, Mindguard, Unverwundbarkeits-Illusion</li>
+<li>SIT 3 Prozesse? → Kategorisierung, Identifikation, Vergleich</li>
+<li>Minimal Group zeigt? → Ingroup-Favorisierung ohne Interessenkonflikt</li>
+<li>Bystander-Kernbefund? → mehr Zuschauer → weniger Hilfe (Diffusion)</li>
+<li>Batson vs. negative-state relief? → Empathie → Ego-Altruismus-Debatte</li>
+</ol>
+<h2>10. KLAUSUR 3 — ENDKLAUSUR-SIMULATION (90 Min)</h2>
+<p><strong>P1 (12 P).</strong> Ordnen Sie drei Szenen den Mechanismen zu und begründen Sie je 2 Sätze: (a) Ein Kind hört auf, die Trompete zu üben, weil die Gruppe es „uncool&quot; findet. (b) Ein Bewerter vergibt nach drei positiven Gutachten auch für ein mittelmäßiges viertes eine Top-Note. (c) Eine Kommission beschließt eine riskante Expansion, obwohl die Hälfte privat Bedenken hat.</p>
+<p><em>Lösung:</em> (a) normative Konformität (Asch-Mechanik: Zugehörigkeitsdruck), nicht informative. (b) Halo-Effekt (Eindruck überträgt sich auf nachfolgende Urteile). (c) Groupthink (Selbstzensur + Illusion der Einstimmigkeit; Janis; Prävention: institutionalisierte Gegenrolle).</p>
+<p><strong>P2 (12 P).</strong> Konstruieren Sie eine Feldstudie zum Bystander-Effekt an einer Bahnhofssituation: Hypothese, Design, Operationalisierung, Ethik.</p>
+<p><em>Leitfaden:</em> IV: Anzahl anwesender Personen (1 vs. 5), Inszenierung: gestürzte Person mit Standardverhalten; AV: Zeit bis Hilfe, Hilfsrate; Ethik: Einwilligung im Nachhinein, kein reales Verletzungsrisiko, Debriefing. Erwartung: absteigende Hilfsrate mit Personenzahl (Verantwortungsdiffusion), entsprechend Latané &amp; Darley.</p>
+<p><strong>P3 (12 P).</strong> Dissonanztheorie applied: Ein Student bezahlt 200 € für ein Seminar und merkt, dass es schlecht ist — trotzdem verteidigt er es. Erklären Sie a) dissonanztheoretisch, b) self-perception-theoretisch, c) benennen Sie, welches Datum die Theorien trennt.</p>
+<p><em>Lösung:</em> a) Hoher Aufwand + schlechtes Ergebnis → Dissonanz → Aufwands-Rechtfertigung (Bewertung nach oben, Aronson &amp; Mills). b) Bem: aus eigenem Zahlverhalten schließt er auf Wertschätzung. c) Trennend: Manipulation der Rechtfertigungsinstanz — ohne äußere Rechtfertigung (Zwang/Geld) Dissonanz stärker; bei klaren externalen Zwängen Self-Perception besser; je höher Commitment, desto Dissonanz.</p>
+<p><strong>P4 (10 P).</strong> SIT vs. RCT als Erklärer von Konflikt zwischen zwei Abteilungen: Theorie-Mechanik je 3 Sätze, dann je eine Intervention, die spezifisch aus der jeweiligen Theorie folgt.</p>
+<p><em>Lösung:</em> SIT: bloße Kategorisierung genügt (Abteilung A/B), Vergleich → Ingroup-Favorisierung; Intervention: übergreifende Identitätsebene schaffen (gemeinsame Marke). RCT: tatsächlicher Zielkonflikt (Budget) verschärft; Intervention: übergeordnete kooperative Ziele (gemeinsames Projektbudget).</p>
+<p><em>*P5 (10 P).</em> Milgram 2026: Eine Firma befiehlt \&quot;anonymisierte Leistungsprofile\&quot; gegen den Willen einiger MA durchzusetzen. Analysieren Sie mit Milgram-Mechanik (3 Bedingungen) und 2 realistischen Brechern.</p>
+<p><em>Lösung:</em> Mechanik: legitime Autorität (Firma), schrittweise Eskalation (erst anonymisiert, dann individually), Verantwortungsdiffusion (\&quot;System entscheidet\&quot;). Brecher: kollektiver Widerspruch (Peers), sichtbare Nähe der Betroffenen (Opfer-Nähe), institutionelle Verweigerung (Betriebsrat als legitimierte Gegenautorität).</p>
+<p><em>*P6 (8 P).</em> Begriffsvergleich in je 2 Sätzen: sozialer Einfluss vs. soziale Macht (Franz/French-Raven-Basisen nennen), Compliance vs. Konversion, Kohäsion vs. Groupthink.</p>
+<p><em>Lösung:</em> Einfluss: breite Wirkung auf Einstellungen/Verhalten; Macht: Basis der Einflussnahme (French &amp; Raven: Belohnung, Zwang, legitim, Expert, Referent). Compliance: oberflächliche Anpassung ohne Überzeugung; Konversion: echte private Übernahme (Minoritäten). Kohäsion: Zusammenhalt (kann gut sein), Groupthink: pathologische Symptomkonstellation aus hoher Kohäsion + isolation + stress.</p>
+<h2>11. Recitation drills (daily 10 min)</h2>
+<ol>
+<li>Experiment-Tabelle aus dem Kopf (8 Zeilen) — bis satzfähig</li>
+<li>Kelley-Lisa-Tabelle neu ausfüllen</li>
+<li>4I-Kampagnen-Beispiel spontan auf zentrale/periphere Route sortieren</li>
+<li>Ein Groupthink-Fall aus der Woche diagnostizieren (3 Symptome)</li>
+<li>Dissonanz-Alltagsspot des Tages benennen (Kauf, Aufwand, Entscheidung)</li>
+</ol>
+</div>
+<footer>
+<span class="dm">b / study</span>
+<span class="dm">WI SE 26/27 &middot; ALWAYS CURRENT</span>
+</footer>
+</div>
+</body>
+</html>

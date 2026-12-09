@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#121316" />
+<title>b / study / BWL und Organisationslehre</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #121316; }
+  body {
+    min-height: 100vh; background: #121316; color: #e8e6e3;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: max(30px, env(safe-area-inset-top)) 22px 70px;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+  .watermark {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 640px); height: auto; z-index: 0;
+    pointer-events: none; opacity: 0.9;
+  }
+  .hero { display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 34px 0 26px; }
+  .seclab { margin: 72px 0 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .seclab .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px; letter-spacing: 3px; color: #4c4f57; }
+  .seclab h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin: 0 16px; align-self: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card { position: relative; background: #16181c; border: 1px solid #2a2c31;
+    border-radius: 14px; overflow: hidden; }
+  a.card { display: block; text-decoration: none; color: inherit;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+  a.card:hover, a.card:active { border-color: #4c4f57; background: #191b20; transform: translateY(-2px); }
+  .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; background: #1a1c20;
+    border-bottom: 1px solid #2a2c31; }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .body { padding: 15px 16px 14px; }
+  .card .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 2.5px; color: #4c4f57; margin-bottom: 8px; }
+  .card h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.1px; }
+  .card p { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #a9a7a4; font-weight: 300; }
+  .card .stat { margin-top: 12px; font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 1.5px; color: #4c4f57; }
+  .card.soon { opacity: 0.62; }
+  .quiet { max-width: 420px; margin: 20px auto 0; font-size: 13px; line-height: 1.6;
+    color: #a9a7a4; font-weight: 300; text-align: center; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #2a2c31;
+    display: flex; justify-content: space-between; align-items: center; }
+  footer .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px; letter-spacing: 2px; color: #4c4f57; }
+
+  .pack { max-width: 820px; margin: 0 auto; }
+  .pack h1 { font-size: 24px; margin: 26px 0 10px; letter-spacing: -0.4px; }
+  .pack h2 { font-size: 19px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2c31; }
+  .pack h3 { font-size: 16px; margin: 26px 0 8px; color: #d4d2cf; }
+  .pack h4 { font-size: 14px; margin: 20px 0 6px; color: #a9a7a4; }
+  .pack p { margin: 8px 0; font-size: 14px; line-height: 1.65; color: #c8c6c3; font-weight: 300; }
+  .pack li { margin: 5px 0; font-size: 14px; line-height: 1.6; color: #c8c6c3; font-weight: 300; }
+  .pack blockquote { margin: 14px 0; padding: 12px 16px; border-left: 2px solid #f0704d;
+    background: #16181c; border-radius: 0 10px 10px 0; font-size: 13px; color: #a9a7a4; }
+  .pack table.md { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12.5px; }
+  .pack table.md th, .pack table.md td { border: 1px solid #2a2c31; padding: 8px 10px; text-align: left; color: #c8c6c3; font-weight: 300; }
+  .pack table.md th { background: #1a1c20; color: #e8e6e3; font-weight: 600; }
+  .pack code { font-family: "IBM Plex Mono", Menlo, monospace; font-size: 12px; background: #1a1c20; padding: 1px 5px; border-radius: 4px; color: #d4d2cf; }
+  .pack a { color: #f0704d; text-decoration: none; }
+  .back { display: inline-block; margin: 20px 0 0; font-family: "IBM Plex Mono", Menlo, monospace;
+    font-size: 10px; letter-spacing: 2px; color: #4c4f57; }
+  .back:hover { color: #a9a7a4; }
+</style>
+</head>
+<body>
+<svg class="watermark" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 340 300" role="presentation" aria-hidden="true">
+  <defs>
+    <clipPath id="wl"><rect x="0" y="0" width="170" height="300"/></clipPath>
+    <clipPath id="wr"><rect x="170" y="0" width="170" height="300"/></clipPath>
+    <filter id="wf" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7"
+                    numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+    </filter>
+  </defs>
+  <text x="170" y="235" text-anchor="middle" clip-path="url(#wl)"
+        font-family="Georgia, serif" font-size="250" font-weight="bold"
+        fill="#1d1f24">b</text>
+  <g filter="url(#wf)">
+    <text x="170" y="235" text-anchor="middle" clip-path="url(#wr)"
+          font-family="Georgia, serif" font-size="250" font-weight="bold"
+          fill="#1d1f24">b</text>
+  </g>
+  <line x1="170" y1="18" x2="170" y2="262" stroke="#22141a" stroke-width="1.5"/>
+</svg>
+<div class="wrap">
+<div style="display:flex;flex-direction:column;align-items:center;padding-top:34px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="56" height="49" role="img" aria-label="b"><defs><clipPath id="hl"><rect x="0" y="0" width="170" height="300"/></clipPath><clipPath id="hr"><rect x="170" y="0" width="170" height="300"/></clipPath><filter id="hf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs><text x="170" y="235" text-anchor="middle" clip-path="url(#hl)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#e8e6e3">b</text><g filter="url(#hf)"><text x="170" y="235" text-anchor="middle" clip-path="url(#hr)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#4c4f57">b</text></g><line x1="170" y1="18" x2="170" y2="262" stroke="#f0704d" stroke-width="1.5"/></svg></div>
+<a class="back" href="/urlhosting/study/"><< THE STUDY BOARD</a>
+<div class="pack">
+<h1>Grundlagen der Betriebswirtschafts- und Organisationslehre (7316001) — The Full Pack</h1>
+<blockquote>Canon: module from the official Modulhandbuch WiPsy. BWL part follows the classic ABWL intro canon (<a href="https://elearning.oth-regensburg.de/pluginfile.php/396657/course/overviewfiles/Skript%20%20WS%202023-24.pdf">OTH Regensburg open script</a> as reference); Organisationslehre part overlaps Sozialpsychologie (Motivation, Gruppen, Führung) — study once, use twice. THAB-specific: Studocu hosts a course page for this exact module (previews only).</blockquote>
+<h2>1. Module card</h2>
+<ul>
+<li>5 ECTS; exam style: written Klausur, definition + mini-case analysis (&quot;Ordnen Sie zu&quot;, &quot;Entscheiden Sie begründet&quot;), some calculation elements possible (simple cost/revenue logic)</li>
+<li>Two halves in one exam: BWL-Grundlagen (economic logic) + Organisationslehre (structure and people)</li>
+</ul>
+<h2>2. The course simulated (13 weeks)</h2>
+<ol>
+<li>Was ist BWL? Wirtschaften, Ökonomisches Prinzip (Maximal-/Minimalprinzip), Bedürfnisse → Güter (freie vs. wirtschaftliche)</li>
+<li>Betriebe vs. Unternehmen, Rechtsformen (OHG, GmbH, AG, UG: Haftung, Kapital, Führung) im Überblick</li>
+<li>Ziele des Unternehmens: ökonomischer Gewinn, Stakeholder vs. Shareholder, Zielbeziehungen (komplementär/indifferent/konkurrierend)</li>
+<li>Unternehmensverfassung: Eigentümer, Management, Mitbestimmung (aufsichtsrat, Betriebsrat) — Grundzüge</li>
+<li>Entscheidungen: Entscheidungsmodell (Alternativen, Umweltzustände, Ergebnisse), Sicherheit/Unsicherheit, Entscheidung unter Risiko (Erwartungswert), bounded rationality (Simon)</li>
+<li>Produktionsfaktoren (elementar/dispositiv: Arbeitsleistung, Betriebsmittel, Werkstoffe + Planung/Leitung/Kontrolle), Produktivität vs. Wirtschaftlichkeit, Kostenarten (fix/variabel, linear)</li>
+<li>Absatz: Marktformen im Überblick, Preiselastizität (Verbindung zur Wirtschaftsmathematik!), Produktlebenszyklus, Marketing-Mix (4P: Product, Price, Place, Promotion)</li>
+<li>Investition/Finanzierung Grundzüge: Kapitalwert-Methode statisch gedacht, Finanzierungsformen (Eigen/Fremd), simple Zinslogik (→ Wirtschaftsmathematik)</li>
+<li>Organisation I: Aufbauorganisation, Einlinien-/Mehrlinien-/Stab-Linien-System, Matrix, Divisionale Struktur</li>
+<li>Organisation II: Mintzberg five parts (strategic apex, middle line, operating core, technostructure, support staff) + Koordinationsmechanismen</li>
+<li>Motivation: Inhalts- vs. Prozesstheorien — Maslow, Herzberg (Hygiene vs. Motivatoren), AldER; Vroom (Valenz-Instrumentalität-Expectancy), Porter &amp; Lawler</li>
+<li>Führung: Eigenschaftstheorien (kurz), Verhaltenstheorien (Ohio/Michigan: Menschen-/Aufgabenorientierung, Managerial Grid), situativ: Fiedler, Hersey &amp; Blanchard (reifegradabhängig), transaktional vs. transformational (Bass)</li>
+<li>Gruppen und Kultur: Phasen (Tuckman), Rollen, Kohäsion, Organisationskultur (Schein: Artefakte, Werte, Grundannahmen), Orglernen (einzel-/doppel Schleife, Argyris)</li>
+</ol>
+<h2>3. Topic deep-dives (exam-weight ordered)</h2>
+<h3>Motivationstheorien (always heavily weighted)</h3>
+<ul>
+<li>Maslow (5 Stufen, Defizit vs. Wachstum) → Kritik: Strenge der Hierarchie empirisch schwach</li>
+<li>Herzberg: Hygienefaktoren (verhindern Unzufriedenheit) vs. Motivatoren (erzeugen Zufriedenheit) → Zwei-Faktoren; Prüfung: &quot;Gehalt ist Hygiene&quot; — klassische Frage</li>
+<li>Vroom: Motivation = Erwartung × Instrumentalität × Valenz (multiplikativ! Ein Faktor 0 → alles 0); Porter &amp; Lawler als Erweiterung</li>
+<li>Exam trap: Inhaltsstheorien (WAS motiviert) vs. Prozesstheorien (WIE entsteht Motivation) sauber trennen</li>
+</ul>
+<h3>Führung situativ (high frequency)</h3>
+<p>Hersey &amp; Blanchard: Reifegrad des Mitarbeiters → Stil: telling (M1), selling (M2), participating (M3), delegating (M4). Transformational: Ideelle Einflussnahme, die über Tausch hinausgeht (4 I&#x27;s: Idealized Influence, Inspirational Motivation, Intellectual Stimulation, Individualized Consideration). Frage: &quot;Warum ist reine Aufgabenorientierung bei Experten kontraproduktiv?&quot;</p>
+<h3>Ökonomisches Prinzip + Wirtschaftlichkeit</h3>
+<p>Maximalprinzip (gegebene Mittel, maximaler Ertrag) vs. Minimalprinzip (gegebenes Ziel, minimale Mittel). Wirtschaftlichkeit = Ertrag/Aufwand. PRODUCTIVITÄT ≠ Wirtschaftlichkeit (kein Wertbezug). Klassische Zuordnungsfragen.</p>
+<h3>Entscheidungen unter Risiko</h3>
+<p>Erwartungswert = Σ p_i x_i. Beispiel rechnen können: 40% Chance 100k, 60% Chance −20k → EW = 40 − 12 = 28k. Grenzen: Risikopräferenz ignoriert (→ Verhaltenstheorie, Prospect Theory als Brücke zur Wirtschaftspsychologie).</p>
+<h3>Mintzberg</h3>
+<p>5 Bausteine + zugeordnete Koordinationsmechanismen: Direkte Aufsicht, Standardisierung (Arbeitsprozess, Ergebnisse, Fähigkeiten, Normen). Prüfung: &quot;Ordnen Sie die Personalabteilung zu&quot; → technostructure/support staff Zuordnung können.</p>
+<h3>Organisationskultur (Schein)</h3>
+<p>3 Ebenen: Artefakte (sichtbar), bekundete Werte, Grundannahmen (unsichtbar, kausal). Frage: &quot;Warum ändern Kulturchange-Projekte so oft nichts?&quot; → Ebene 3 verändert sich nicht durch Poster.</p>
+<h2>4. Presentation ideas</h2>
+<ol>
+<li><strong>Case study einer realen Organisationsstruktur</strong>: ein deutsches Mittelstandsunternehmen öffentlich beschrieben (Matrix vs. divisional entschieden und begründet)</li>
+<li><strong>Herzberg am eigenen Studienalltag</strong>: was macht Studium zufriedenend/unzufrieden — Hygiene- vs. Motivator-Items gebaut und mit Kommilitonen befragt (n=20 reicht, sauber ausgewertet)</li>
+<li><strong>Transformationale Führung in Tech-Konzerne</strong>: 4 I&#x27;s auf einen CEO der öffentlichen Wahl angewandt (Quellen: Aktionärsbriefe)</li>
+<li><strong>Der Markt für Studiengänge</strong>: Hochschulen als Unternehmen — Ziele, Stakeholder, Marketing-Mix des eigenen Studiengangs</li>
+<li><strong>Entscheidung unter Risiko bei Gründungen</strong>: Erwartungswert vs. Verhalten (Prospect Theory) am Gründungsbeispiel gerechnet</li>
+</ol>
+<h2>5. SIMULIERTE ALT-KLAUSUR (60 Min)</h2>
+<p><strong>B1 (6 P).</strong> Ökonomisches Prinzip: beide Varianten definieren + je ein Beispiel aus dem Studium.</p>
+<p><em>Lösung:</em> Maximalprinzip: gegebene Lernzeit (10h) → maximale Punktzahl; Minimalprinzip: bestehenssichere Punktzahl → minimale Lernzeit.</p>
+<p><strong>B2 (8 P).</strong> Hygiene- vs. Motivationsfaktoren (Herzberg): 6 Items sortieren (Gehalt, Anerkennung, Arbeitsbedingungen, Verantwortung, Firmenpolitik, Leistungserlebnis) + Kernbefund.</p>
+<p><em>Lösung:</em> Hygiene: Gehalt, Arbeitsbedingungen, Firmenpolitik; Motivatoren: Anerkennung, Verantwortung, Leistungserlebnis. Kernbefund: Hygiene verhindert Unzufriedenheit, macht aber nicht zufrieden; Motivatoren erzeugen Zufriedenheit.</p>
+<p><strong>B3 (8 P).</strong> Erwartungswert-Entscheidung: Anlage A (p=0,5: +100k; p=0,5: 0) vs. B (p=0,4: +160k; p=0,6: −20k). Welche wählen Sie rational und was fehlt dem Modell?</p>
+<p><em>Lösung:</em> A: EW=50k. B: 64−12=52k → B. Fehlt: Risikopräferenz, Nutzenfunktion (Erwartungsnutzen), Prospect Theory (Verlustaversion).</p>
+<p><strong>B4 (8 P).</strong> Zeichnen Sie ein Stab-Linien-System (Organigramm) und nennen Sie Vor- und Nachteile der Stabsstelle.</p>
+<p><em>Lösung:</em> Linie mit Weisungsbefugnis vertikal, Stab beratend an der Geschäftsleitung. Vorteil: Entlastung der Linie, Expertise; Nachteil: Konfliktlinie (Rat vs. Befehl), Reibungsverluste.</p>
+<p><strong>B5 (8 P).</strong> Mintzberg: Ordnen Sie zu (strategic apex, middle line, operating core, technostructure, support staff): Controlling, Geschäftsführung, Außendienst, Vertriebsteamleiter, Kantine. Nennen Sie den Koordinationsmechanismus der Technostruktur.</p>
+<p><em>Lösung:</em> Geschäftsführung=strategic apex; Vertriebsteamleiter=middle line; Außendienst=operating core; Controlling=technostructure; Kantine=support staff. Mechanismus: Standardisierung (der Arbeitsprozesse/Ergebnisse).</p>
+<p><strong>B6 (8 P).</strong> Porter &amp; Lawler in 5 Schritten + eine praktische Konsequenz für Prüfungsangst.</p>
+<p><em>Lösung:</em> Anstrengung → Leistung (moderiert durch Fähigkeit + Rollenwahrnehmung) → Belohnungen (instrumentality) → Valenz → Zufriedenheit → Rückwirkung. Konsequenz: nicht Motivation erhöhen, sondern Instrumentalität transparent machen (klare Bewertungskriterien) und Fähigkeiten (Übungsklausuren) stärken.</p>
+<h2>6. SIMULIERTE HAUPT-KLAUSUR (90 Min)</h2>
+<p><em>*K1 (12 P).</em> Fall: Eine Firma (200 MA) wächst, Führung spannt, Projektaufträge zunehmen — soll sie Matrix oder divisional strukturieren? Entscheiden Sie begründet mit je 3 Pro/Contra und benennen Sie die Mintzberg-Bausteine, die wachsen.</p>
+<p><em>Leitfaden:</em> Matrix: Ressourcen­teilauslastung, Projektintegration vs. Doppelunterstellung (Konflikte); divisional: Marktnähe, Ergebnisverantwortung vs. Duplikation. Wächst: middle line, support staff, technostructure (Projekt-PMO). Keine &quot;falsche&quot; Wahl — Punkte für Begründungsdichte.</p>
+<p><em>*K2 (12 P).</em> Vergleichen Sie Maslow, Herzberg und Vroom in einer Tabelle (Typ, Kernmechanik, Stärke, Schwäche) und leiten Sie DREI konkrete Maßnahmen für ein Callcenter ab.</p>
+<p><em>Leitfaden:</em> Maslow: Inhalt, Stufen, intuitiv, Hierarchie star; Herzberg: Inhalt, zwei Faktoren, Praktikabilität, Methode (kritische Ereignisse) kritisierbar; Vroom: Prozess, multiplikativ, berechenbar, empirisch Messung komplex. Callcenter: Hygiene (Schichtpläne!), Instrumentalität (Zieltransparenz), Motivatoren (Spielraum im Gespräch).</p>
+<p><em>*K3 (10 P).</em> Transformational vs. transaktionale Führung: Definition, 4 I&#x27;s, ein Beispiel je Stil; wann scheitert transformational (Bedingung)?</p>
+<p><em>Lösung:</em> Transaktional: Tausch Leistung/Anreiz (contingent reward, MBE); transformational: übergeordnete Vision, 4 I&#x27;s. Scheitert bei: fehlender Glaubwürdigkeit (Werte-Wort-Tat-Lücke), Krisen mit hartem Zahlenzwang ohne Sinnstiftung.</p>
+<p><em>*K4 (10 P).</em> Organisationskultur (Schein): 3 Ebenen am Beispiel einer echten Firma beschreiben; warum erreicht ein Werte-Poster die Ebene 3 nie?</p>
+<p><em>Lösung:</em> Artefakte: Büro, Rituale, Sprache; Werte: publizierte Leitsätze; Grundannahmen: unbewusste Annahmen über Wahrheit/Zeit/Mensch. Poster adressiert Ebene 2; Ebene 3 ändert sich nur durch erlebte, wiederholte, sanktionierte Erfahrung.</p>
+<p><em>*K5 (10 P).</em> Marketing-Mix auf einen regionalen Handwerksbetrieb: 4P konkretisiert + eine Preisentscheidung mit Elastizitätsargument.</p>
+<p><em>Leitfaden:</em> Product: Dienstleistungspakete; Price: kundenwertorientiert statt Stundenlohn-Denken; Place: Reisegebiet/Einzugsradius; Promotion: Empfehlungs-Engine, lokale Sichtbarkeit. Elastizität: bei einzigartiger Leistung unelastisch → Premium-Preis vertretbar (Verweis auf Wirtschaftsmathematik-Formel sauber gesetzt).</p>
+<p><em>*K6 (8 P).</em> Stakeholder vs. Shareholder am Mitbestimmungsbeispiel: 3 Argumente je Sicht + das deutsche Modell in 3 Sätzen.</p>
+<p><em>Lösung:</em> Shareholder: Eigentümerfokus, Kapitalmarkt, Effizienz; Stakeholder: Legitimität, Wissensvielfalt, Langfrist; DE-Modell: duales Board, Mitbestimmung ab Größe im Aufsichtsrat, Betriebsrat als Gesprächspartner.</p>
+<h2>7. Strategy</h2>
+<ul>
+<li>Build the two &quot;answer machines&quot;: motivation table (4 theories × 4 columns) + leadership table (behavioral/situational/transformal × key claim + criticism)</li>
+<li>Rehearse the exam format: Zuordnungsfragen train with self-made card stacks (map 30 terms to their theory boxes)</li>
+<li>The cross-course arbitrage: Lerne Motivation/Gruppen/Kultur hier UND in Sozialpsychologie — dieselben Inhalte, zwei Klausuren</li>
+<li>Simple calculation elements (EW, Wirtschaftlichkeit) connect to Wirtschaftsmathematik — same formulas, same week</li>
+</ul>
+<h2>8. VOLLSTÄNDIGE KURSNOTIZEN (the semester in condensed notes; BWL half Wöhe-aligned per the OTH reference script, Orga half WiPsy-canon)</h2>
+<h3>Teil A: BWL-Grundlagen (Wöhe-Schiene)</h3>
+<ul>
+<li><strong>Wirtschaften</strong>: unbegrenzte Bedürfnisse, knappe Güter → ökonomisches Prinzip. Bedürfnispyramide (Maslow) hier als BWL-Einstieg (wird in Orga-Teil tiefer behandelt — Brücke!). Güter: freie vs. wirtschaftliche, Komplementär vs. Substitutionsgüter.</li>
+<li><strong>Betrieb vs. Unternehmen</strong>: Betrieb = Produktionskombination; Unternehmen = rechtlich verselbständigte Kombination. Zielsetzungen: formal (Gewinn, Rentabilität, Liquidität, Produktivität, Sicherheit, Unabhängigkeit, image) — Zielbeziehungen: komplementär, neutral, konkurrierend; Zielkonflikte (Liquidität vs. Rentabilität als Dauerbrenner).</li>
+<li><strong>Leistungsprozess</strong>: Beschaffung → Produktion → Absatz (+ Personal, Kapital, Information als Querschnittsfunktionen). Elementarfaktoren vs. dispositive Faktoren (Planung, Entscheidung, Organisation, Kontrolle — PODUK als Merkposten!).</li>
+<li><strong>Rechtsformen im Prüfungsvergleich</strong>: EaZ (unbeschränkt, einfach), OHG (unbeschränkt solidarisch), GmbH ( Haftungsbeschränkung, Stammkapital 25.000 €), AG (Aktien, Grundkapital 50.000 €, Drei-Gremien), UG (haftungsbeschränkt, 25% Rücklage). Kriterien: Haftung, Kapitalbeschaffung, Steuer, Führungskontinuität.</li>
+<li><strong>Entscheidungen</strong>: Entscheidungsmodell: Alternativen A, Umweltzustände S, Ergebnisse E(a,s). Sicherheit (eine Zustand) / Risiko (Verteilung bekannt, Erwartungswert) / Unsicherheit (Laplace, Maximin, Maximax, Hurwicz, Savage-Niehans als Regeln unter Unsicherheit). Bounded Rationality (Simon): Satisficing.</li>
+<li><strong>Kostenlogik minimal</strong> (Rechnungswesen ist eigenes Modul, aber diese 4 Sätze kommen vor): fix vs. variabel; Kosten pro Stück fallen mit Menge (Fixkostendegression); Betriebsoptimum vs. Betriebsminimum grob; Deckungsbeitrag = Preis − variable Stückkosten.</li>
+</ul>
+<h3>Teil B: Organisationslehre</h3>
+<ul>
+<li><strong>Aufbauorganisation</strong>: Einlinien (klare Zuständigkeit, lang), Mehrlinien (Sparten-/Fachabteilungen an eine Stelle, kurz, aber WeisungsMultipel), Stab-Linie (Beratung ohne Weisung), Matrix (zweidimensional, Doppel-Loyalität), divisional (Sparten nach Produkt/Region/Kunde), holding. Prüfung: Vor-/Nachteile-Paare je Struktur.</li>
+<li><strong>Ablauforganisation</strong>: Arbeitsteilung, Standardisierung, Stellenbeschreibung; Leitungsspanne (auf Ebenenzahl wirkend: schmale Spanne = viele Ebenen = lange Wege).</li>
+<li><strong>Mintzberg</strong>: 5 Bausteine + 6 Koordinationsmechanismen (Aufsicht, Standardisierung: Prozess, Output, Qualifikation, Normen; gegenseitige Abstimmung). Konfigurationen wissen: Maschinenbürokratie (Technostruktur stark), professionelle Bürokratie (Qualifikation), simple structure (Strategische Spitze), divisionalized (Mittlere Linie), adhocracy (Support + gegenseitige Abstimmung).</li>
+<li><strong>Motivation</strong>: siehe Antwortmaschine unten (Abschnitt 9). Zusätzlich: Job Characteristics Model (Hackman &amp; Oldham: 5 Kerndimensionen — Skill Variety, Task Identity, Task Significance, Autonomy, Feedback → MPS-Formel); Zielsetzungstheorie (Locke &amp; Latham: spezifisch + anspruchsvoll + Commitment &gt; „mach dein Bestes&quot;).</li>
+<li><strong>Führung</strong>: Eigenschaftstheorien (schwach belegt), Verhaltenstheorien: Ohio State (Consideration vs. Initiation of Structure), Managerial Grid (Blake &amp; Mouton: 9,9 Teamstil), situativ: Fiedler (Stil ist stabil → Situation an Stil anpassen!), Hersey &amp; Blanchard (Reifegrad), Pfad-Ziel (House: Führung = Hindernisse räumen). Transformational (Bass, 4I) vs. transaktional (contingent reward, management by exception).</li>
+<li><strong>Gruppen</strong>: Tuckman Phasen (forming, storming, norming, performing, adjourning), Rollen (Task- vs. Maintenance-Rollen nach Benne &amp; Sheats), Kohäsion × Leistungsnorm = Leistungsvorhersage.</li>
+<li><strong>Organisationskultur</strong>: Schein 3 Ebenen (Artefakte, Werte, Grundannahmen); Kulturen nach Cameron &amp; Quinn (Clan, Adhocracy, Markt, Hierarchie) als Prüfungszuordnung; Kulturwandel: nur über erlebte, wiederholte Verhaltens-Änderung + Konsistenz der Führung.</li>
+<li><strong>Organisationales Lernen</strong>: Argyris single-loop (Fehler innerhalb der Regeln) vs. double-loop (Regeln hinterfragen); lernende Organisation (Senge, 5 Disziplinen grob).</li>
+</ul>
+<h2>9. DIE ANTWORTMASCHINEN (die zwei Lern-Tabellen, die die halbe Klausur tragen)</h2>
+<h3>Antwortmaschine 1: Motivationstheorien</h3>
+<table class="md">
+<tr><th>Theorie</th><th>Typ</th><th>Kern</th><th>Prüfsatz</th><th>Kritik</th></tr>
+<tr><td>Maslow</td><td>Inhalt</td><td>5-Stufen-Hierarchie</td><td>Defizitbedürfnisse zuerst, dann Wachstum</td><td>Hierarchie empirisch schwach</td></tr>
+<tr><td>Herzberg</td><td>Inhalt</td><td>Hygiene vs. Motivatoren</td><td>Gehalt ist Hygiene: verhindert Unzufriedenheit, macht nicht zufrieden</td><td>Methode (kritische Ereignisse) kritisierbar</td></tr>
+<tr><td>Alderfer (ERG)</td><td>Inhalt</td><td>Existenz, Beziehung, Wachstum, Frustrations-Regression erlaubt</td><td>mehrere Bedürfnisse gleichzeitig</td><td>—</td></tr>
+<tr><td>Vroom</td><td>Prozess</td><td>M = E×I×V</td><td>ein Faktor null → alles null</td><td>Messung komplex</td></tr>
+<tr><td>Porter &amp; Lawler</td><td>Prozess</td><td>Anstrengung → Leistung (×Fähigkeit×Rollenklarheit) → Belohnung → Zufriedenheit</td><td>Nicht Motivation erhöhen, sondern Instrumentalität klären</td><td>komplex</td></tr>
+<tr><td>Locke &amp; Latham</td><td>Prozess</td><td>Ziele</td><td>spezifisch + schwierig + Commitment</td><td>Ziel- fixation Gefahr</td></tr>
+<tr><td>Hackman &amp; Oldham</td><td>Design</td><td>JCM 5 Dimensionen</td><td>Arbeitsbereicherung über Autonomie + Feedback</td><td>nicht für alle Personen</td></tr>
+</table>
+<h3>Antwortmaschine 2: Führung</h3>
+<table class="md">
+<tr><th>Ansatz</th><th>Kern</th><th>Prüfsatz</th><th>Kritik</th></tr>
+<tr><td>Eigenschaft</td><td>Traits</td><td>geringe Varianzaufklärung</td><td>Situation ignoriert</td></tr>
+<tr><td>Verhalten (Ohio/Michigan, Grid)</td><td>Menschen- vs. Aufgabenorientierung</td><td>9,9 als Ideal</td><td>情境 fehlt</td></tr>
+<tr><td>Fiedler</td><td>Stil konstant, Situation anpassen</td><td>„Führung trainiert nicht die Flexibilität&quot;</td><td>Skala umstritten</td></tr>
+<tr><td>Hersey &amp; Blanchard</td><td>Reifegrad → Telling/Selling/Participating/Delegating</td><td>Experten delegieren, Anfänger instruieren</td><td>Reifegrad schwer messbar</td></tr>
+<tr><td>Pfad-Ziel (House)</td><td>Führung räumt Hindernisse zum Ziel</td><td>Führungsstil situativ je Aufgabe</td><td>empirisch gemischt</td></tr>
+<tr><td>Bass transaktional/transformational</td><td>Tausch vs. Vision + 4I</td><td>transformational wirkt über Identifikation</td><td>Charisma-Risiko (dunkle Seite)</td></tr>
+</table>
+<h2>10. FLASHCARDS (30, front → back)</h2>
+<ol>
+<li>Maximal- vs. Minimalprinzip? → Mittel gegeben/Ertrag max vs. Ziel gegeben/Mittel min</li>
+<li>PODUK? → Planung, Organisation, Entscheidung, Durchführung, Kontrolle</li>
+<li>Zielkonflikt-Klassiker? → Liquidität vs. Rentabilität</li>
+<li>Komplementärgüter? → zusammen nachgefragt (Drucker + Tinte)</li>
+<li>GmbH Stammkapital? → 25.000 €</li>
+<li>AG Grundkapital? → 50.000 €</li>
+<li>UG-Besonderheit? → 25% Rücklage aus Jahresüberschuss</li>
+<li>Erwartungswertentscheidung? → Σ p·x maximieren</li>
+<li>Laplace-Regel? → gleiche Wahrscheinlichkeiten annehmen</li>
+<li>Maximin? → schlimmsten Fall maximieren (pessimistisch)</li>
+<li>Hurwicz? → Optimismus-Gewichtung λ</li>
+<li>Satisficing? → erste genügende Alternative (Simon)</li>
+<li>Fixkostendegression? → Stückkosten sinken mit Menge</li>
+<li>Deckungsbeitrag? → Preis − variable Stückkosten</li>
+<li>Einlinien-Vorteil? → klare Zuständigkeit; Nachteil: lange Wege</li>
+<li>Stab? → berät ohne Weisungsbefugnis</li>
+<li>Matrix-Nachteil? → Doppelunterstellung, Konflikte</li>
+<li>Leitungsspanne schmal →? → viele Ebenen, lange Informationswege</li>
+<li>Mintzberg Technostruktur? → Standardisierung (z.B. Controlling)</li>
+<li>Adhocracy koordiniert über? → gegenseitige Abstimmung</li>
+<li>Maslow 5? → Physiologie, Sicherheit, sozial, Wertschätzung, Selbstverwirklichung</li>
+<li>Herzberg Gehalt? → Hygiene</li>
+<li>E×I×V=0 wenn? → ein Faktor null → Motivation null</li>
+<li>Porter &amp; Lawler moderieren durch? → Fähigkeit + Rollenwahrnehmung</li>
+<li>Locke Ziel-Regel? → spezifisch + anspruchsvoll + Commitment</li>
+<li>JCM 5? → Vielfalt, Ganzheit, Bedeutung, Autonomie, Feedback</li>
+<li>Fiedler-Kernsatz? → Stil stabil, Situation passt man an</li>
+<li>H&amp;B Stile? → telling, selling, participating, delegating</li>
+<li>4I? → Idealized Influence, Inspirational Motivation, Intellectual Stimulation, Individualized Consideration</li>
+<li>Double-loop? → Regeln selbst hinterfragen (Argyris)</li>
+</ol>
+<h2>11. KLAUSUR 3 — ENDKLAUSUR-SIMULATION (90 Min)</h2>
+<p><strong>M1 (10 P).</strong> Ein Startup (12 MA, ein Produkt, extrem schnell) und ein Versorger (2000 MA, reguliert). Empfehlen Sie je eine Struktur mit Mintzberg-Bausteinen und begründen Sie die Koordinationsmechanismen.</p>
+<p><em>Leitfaden:</em> Startup: simple structure (strategische Spitze + operating core, direkte Aufsicht, gegenseitige Abstimmung; Formalisierung niedrig = Tempo). Versorger: Maschinenbürokratie (Technostruktur stark, Standardisierung der Prozesse + Outputs; Sicherheit &gt; Flexibilität). Punkte: Zuordnung + Mechanik + ein Risiko je Wahl.</p>
+<p><strong>M2 (10 P).</strong> Entscheidungstabelle: drei Standorte, drei Umweltzustände (Boom 0,3 / normal 0,4 / Rezession 0,3). Gewinne: A: 300/200/−100; B: 200/150/50; C: 100/100/80. Entscheiden Sie nach Erwartungswert UND Maximin; kommentieren Sie die Differenz.</p>
+<p><em>Lösung:</em> EW: A=90+80−30=140; B=60+60+15=135; C=30+40+24=94 → A. Maximin: A=−100, B=50, C=80 → C. Differenz: Risikoneigung; EW verlangt Risikoneutralität, Maximin sichert das Überleben — bei Existenzbedrohung (Insolvenzrisiko bei −100) ist C rationaler, obwohl EW kleiner.</p>
+<p><em>*M3 (12 P).</em> Fallstudie Motivation: Callcenter mit hoher Fluktuation, Ziel: Bindung + Qualität. Diagnostizieren Sie mit Herzberg, Vroom UND JCM je einen Hebel und ordnen Sie die Maßnahmen.</p>
+<p><em>Leitfaden:</em> Herzberg: Hygiene prüfen (Schichtmodelle, Lautstärke, Pausen) — senkt Kündigungsdruck, erhöht nicht Engagement. Vroom: Instrumentalität klären (was folgt aus Qualität? Bonuslogik transparent), Training (Erwartung). JCM: Autonomie (Gesprächsleitfäden als Spielraum statt Skript) + Feedback (Live-Kennzahl pro Gespräch). Reihenfolge: Hygiene → Instrumentalität → Arbeitsanreicherung.</p>
+<p><em>*M4 (10 P).</em> „Transformational Führung ist immer besser.&quot; — Position beziehen mit 3 Pro-Argumenten und 2 Gegen-Argumenten + einer Bedingung.</p>
+<p><em>Leitfaden:</em> Pro: über Tausch hinaus (Identifikation, intrinsic), Innovation (Intellectual Stimulation), Bindung/Loyalität, Metaanalysen positiv. Contra: Charisma-Risiko (Narzissmus, eskalierendes Commitment), beansprucht viel Aufmerksamkeit, in Krisen mit klaren harten Zwangen kann klare transaktionale Führung schneller stabilisieren; Bedingung: Glaubwürdigkeit (Werte-Tat-Konsistenz) und Aufgaben-Typ.</p>
+<p><em>*M5 (8 P).</em> Kulturwandel-Kritik: Eine Firma hängt Werte-Poster auf und ändert nichts sonst. Erklären Sie mit Scheins Ebenen, warum das scheitert, und nennen Sie 2 Hebel, die Ebene 3 wirklich erreichen.</p>
+<p><em>Lösung:</em> Poster adressieren Ebene 2 (bekundete Werte); Ebene 3 (Grundannahmen) ändert sich nur durch erlebte, wiederholte, sanktionierte Erfahrung: Hebel: konsistente Führungskommunikation (Vorbild bei Konflikten), geänderte Anreiz-/Sanktionssysteme (was wirklich belohnt/Bestraft wird), personal decisions (wer befördert wird, ist Kultur).</p>
+<p><em>*M6 (10 P).</em> Vergleichen Sie Gruppenleistung bei kreativen vs. routinierten Aufgaben: Facilitation/Loafing/Polarisation anwenden und je eine Gestaltungsempfehlung für ein Meeting geben.</p>
+<p><em>Lösung:</em> Routine + Zuschauer → Facilitation möglich (einfache dominante Reaktion besser); Kreativ: Brainstorming in Gruppe unterliegt Loafing + Produktionsblockierung → Einzel-Generierung vorab + Sammlung + anonyme Bewertung (Nominal Group Technique). Polarisierung: Gruppen verstärken Tendenz → bei riskanten Entscheidungen Gegenrolle institutionalisieren.</p>
+<h2>12. Exam-format drill (weekly)</h2>
+<p>30-minute self-test: 10 Zuordnungen (Begriff → Theorie-Box), 2 Kurzfall-Analysen (Theorie zuerst nennen!), 1 Rechnung (EW oder Deckungsbeitrag). Aus dem Kopf, dann gegen die Antwortmaschinen korrigieren.</p>
+</div>
+<footer>
+<span class="dm">b / study</span>
+<span class="dm">WI SE 26/27 &middot; ALWAYS CURRENT</span>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#121316" />
+<title>b / study / Bio- und Neuropsychologie</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #121316; }
+  body {
+    min-height: 100vh; background: #121316; color: #e8e6e3;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: max(30px, env(safe-area-inset-top)) 22px 70px;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+  .watermark {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 640px); height: auto; z-index: 0;
+    pointer-events: none; opacity: 0.9;
+  }
+  .hero { display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 34px 0 26px; }
+  .seclab { margin: 72px 0 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .seclab .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px; letter-spacing: 3px; color: #4c4f57; }
+  .seclab h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin: 0 16px; align-self: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card { position: relative; background: #16181c; border: 1px solid #2a2c31;
+    border-radius: 14px; overflow: hidden; }
+  a.card { display: block; text-decoration: none; color: inherit;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s; }
+  a.card:hover, a.card:active { border-color: #4c4f57; background: #191b20; transform: translateY(-2px); }
+  .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; background: #1a1c20;
+    border-bottom: 1px solid #2a2c31; }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .body { padding: 15px 16px 14px; }
+  .card .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 2.5px; color: #4c4f57; margin-bottom: 8px; }
+  .card h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.1px; }
+  .card p { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #a9a7a4; font-weight: 300; }
+  .card .stat { margin-top: 12px; font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 1.5px; color: #4c4f57; }
+  .card.soon { opacity: 0.62; }
+  .quiet { max-width: 420px; margin: 20px auto 0; font-size: 13px; line-height: 1.6;
+    color: #a9a7a4; font-weight: 300; text-align: center; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #2a2c31;
+    display: flex; justify-content: space-between; align-items: center; }
+  footer .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px; letter-spacing: 2px; color: #4c4f57; }
+
+  .pack { max-width: 820px; margin: 0 auto; }
+  .pack h1 { font-size: 24px; margin: 26px 0 10px; letter-spacing: -0.4px; }
+  .pack h2 { font-size: 19px; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2c31; }
+  .pack h3 { font-size: 16px; margin: 26px 0 8px; color: #d4d2cf; }
+  .pack h4 { font-size: 14px; margin: 20px 0 6px; color: #a9a7a4; }
+  .pack p { margin: 8px 0; font-size: 14px; line-height: 1.65; color: #c8c6c3; font-weight: 300; }
+  .pack li { margin: 5px 0; font-size: 14px; line-height: 1.6; color: #c8c6c3; font-weight: 300; }
+  .pack blockquote { margin: 14px 0; padding: 12px 16px; border-left: 2px solid #f0704d;
+    background: #16181c; border-radius: 0 10px 10px 0; font-size: 13px; color: #a9a7a4; }
+  .pack table.md { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12.5px; }
+  .pack table.md th, .pack table.md td { border: 1px solid #2a2c31; padding: 8px 10px; text-align: left; color: #c8c6c3; font-weight: 300; }
+  .pack table.md th { background: #1a1c20; color: #e8e6e3; font-weight: 600; }
+  .pack code { font-family: "IBM Plex Mono", Menlo, monospace; font-size: 12px; background: #1a1c20; padding: 1px 5px; border-radius: 4px; color: #d4d2cf; }
+  .pack a { color: #f0704d; text-decoration: none; }
+  .back { display: inline-block; margin: 20px 0 0; font-family: "IBM Plex Mono", Menlo, monospace;
+    font-size: 10px; letter-spacing: 2px; color: #4c4f57; }
+  .back:hover { color: #a9a7a4; }
+</style>
+</head>
+<body>
+<svg class="watermark" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 340 300" role="presentation" aria-hidden="true">
+  <defs>
+    <clipPath id="wl"><rect x="0" y="0" width="170" height="300"/></clipPath>
+    <clipPath id="wr"><rect x="170" y="0" width="170" height="300"/></clipPath>
+    <filter id="wf" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7"
+                    numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+    </filter>
+  </defs>
+  <text x="170" y="235" text-anchor="middle" clip-path="url(#wl)"
+        font-family="Georgia, serif" font-size="250" font-weight="bold"
+        fill="#1d1f24">b</text>
+  <g filter="url(#wf)">
+    <text x="170" y="235" text-anchor="middle" clip-path="url(#wr)"
+          font-family="Georgia, serif" font-size="250" font-weight="bold"
+          fill="#1d1f24">b</text>
+  </g>
+  <line x1="170" y1="18" x2="170" y2="262" stroke="#22141a" stroke-width="1.5"/>
+</svg>
+<div class="wrap">
+<div style="display:flex;flex-direction:column;align-items:center;padding-top:34px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" width="56" height="49" role="img" aria-label="b"><defs><clipPath id="hl"><rect x="0" y="0" width="170" height="300"/></clipPath><clipPath id="hr"><rect x="170" y="0" width="170" height="300"/></clipPath><filter id="hf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2"/></filter></defs><text x="170" y="235" text-anchor="middle" clip-path="url(#hl)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#e8e6e3">b</text><g filter="url(#hf)"><text x="170" y="235" text-anchor="middle" clip-path="url(#hr)" font-family="Georgia, serif" font-size="250" font-weight="bold" fill="#4c4f57">b</text></g><line x1="170" y1="18" x2="170" y2="262" stroke="#f0704d" stroke-width="1.5"/></svg></div>
+<a class="back" href="/urlhosting/study/"><< THE STUDY BOARD</a>
+<div class="pack">
+<h1>Bio- und Neuropsychologie: Wahrnehmen, Lernen, Denken (7316051) — The Full Pack</h1>
+<blockquote>Canon: module title from the official Modulhandbuch WiPsy (th-ab.de, PO12). Topic arrangement = the classic German WiPsy 1st-year canon for this module (Kiel, Würzburg, Chemnitz lecture structures compared); VERIFY final weighting against the Moodle outline when opened. Sources: <a href="https://www.emotion.uni-kiel.de/de/lehre/christian-kaernbach/vorlesung-psy_b_7">Kiel open lecture materials</a>, <a href="https://www.coursera.org/learn/introduction-to-cognitive-psychology-and-neuropsychology">Coursera cognitive psychology</a> (audit), Studocu previews for THAB variants.</blockquote>
+<h2>1. Module card</h2>
+<ul>
+<li>5 ECTS; exam style at this house: written Klausur, mixed definitions + short essays + experiment descriptions (the house loves experiment recitation)</li>
+<li>The module is three words: Wahrnehmen (perception), Lernen (learning), Denken (thinking) — plus the biological substrate under all three</li>
+</ul>
+<h2>2. The course simulated (13 weeks)</h2>
+<ol>
+<li>Neuron, Aktionspotential, Synapse, Neurotransmitter (Glutamat, GABA, Dopamin, Serotonin, Azetylcholin)</li>
+<li>Neuroanatomie: Großhirn, Hippocampus, Amygdala, Basalganglien; Methoden (EEG, fMRI, TMS, Läsionsstudien)</li>
+<li>Plastizität: LTP, Hebbsche Regel, Konditionierung auf Zellebene</li>
+<li>Wahrnehmen: Sinnesphysiologie, Transduktion, Schwellen (absolute + Unterschiedsschwelle, Weber-Fechner)</li>
+<li>Signalentdeckungstheorie (SDT): Hit, Miss, False Alarm, Correct Rejection, d′, Kriterium β</li>
+<li>Gestaltpsychologie: Gesetz der Prägnanz, Nähe, Ähnlichkeit, Fortsetzung, Figur-Grund; visuelle Täuschungen</li>
+<li>Aufmerksamkeit: Filtermodelle (Broadbent, Treisman), Selektion vs. geteilte Aufmerksamkeit, Bottom-up/Top-down</li>
+<li>Lernen: klassische Konditionierung (Pawlow, Reiz-Reaktion, Löschung, Generalisierung, Gegenkonditionierung)</li>
+<li>Operante Konditionierung (Skinner): Verstärkung vs. Bestrafung, Positive/Negative, Shaping, Schedules (fixed/variable, ratio/interval)</li>
+<li>Lernen II: Beobachtungslernen (Bandura), implizites/explizites Lernen, Kategorien und Konzepte</li>
+<li>Gedächtnis: Mehrspeichermodell (Atkinson &amp; Shiffrin), Arbeitsgedächtnis (Baddeley: Zentralsexecutive, phonologische Schleife, visuell-räumlicher Skizzenblock, episodischer Puffer)</li>
+<li>Vergessen: Interferenz, Zerfall, Ebbinghaus-Kurve, Amnesien (H.M.), Konsolidierung, Sleep</li>
+<li>Denken: Problemlösen (Newell &amp; Simon, Mittel-Ziel-Analyse, Einsicht vs. schrittweise), Urteile (Heuristiken: Verfügbarkeit, Repräsentativität, Anker), Entscheiden (Dual-Process: System 1/2), Kreativität</li>
+</ol>
+<h2>3. Topic deep-dives (exam-weight ordered)</h2>
+<h3>SDT (practically guaranteed)</h3>
+<p>Matrix 2×2 on signal present/absent × answer yes/no. d′ = sensitivity, β = criterion shift. Exam trick: pay someone to say yes more often → hit rate AND false alarm rate rise → d′ unchanged. Know the matrix cold with a worked example (Arzt liest Röntgenbild).</p>
+<h3>Gedächtnismodell with the H.M. evidence</h3>
+<p>H.M.: Hippocampus entfernt → anterograde Amnesie, prozedurales Lernen intakt (Spiegelzeichnen) → Doppel-Dissoziation: deklarativ (hippocampal) vs. prozedural (Basalganglien). This one case answers half the module.</p>
+<h3>Operante Konditionierung table</h3>
+<table class="md">
+<tr><th></th><th>Verhalten增加</th><th>Verhaltenabnahme</th></tr>
+<tr><td>Reiz hinzu</td><td>positive Verstärkung</td><td>positive Bestrafung</td></tr>
+<tr><td>Reiz weg</td><td>negative Verstärkung</td><td>negative Bestrafung</td></tr>
+</table>
+<p>Exam trap: &quot;negative Verstärkung ist keine Bestrafung&quot; — the classic point.</p>
+<h3>Gestaltgesetze with one figure each</h3>
+<p>Be able to DRAW: proximity dots, similarity rows, closure circle, common fate arrows. Names: Wertheimer, Köhler, Koffka. Prägnanz as the parent law.</p>
+<h3>Heuristiken with the exam-standard examples</h3>
+<p>Verfügbarkeit (Flugzeugangst nach Nachrichten), Repräsentativität (Linda-Problem: Konjunktionsfehler), Anker (Schätzungen beeinflusst durch willkürliche Zahl). Tversky &amp; Kahneman as the citation pair.</p>
+<h2>4. Presentation ideas</h2>
+<ol>
+<li><strong>Ebbinghaus live</strong>: self-experiment, nonsense syllables, plot the forgetting curve over 2 weeks, present the plot vs. the 1885 original</li>
+<li><strong>fMRI in der Werbung</strong>: Neuromarketing-Studien kritisch gelesen (BOLD misbranded as &quot;seeing thoughts&quot;), methods honesty</li>
+<li><strong>Sleep und Konsolidierung</strong>: warum man vor Klausuren schlafen sollte — die Datenlage</li>
+<li><strong>Gestalt im Logodesign</strong>: Net-eigene Logos als Gestalt-Beispiele (Prägnanz, Figur-Grund, Fortsetzung)</li>
+<li><strong>H.M. — das Lehrstück</strong>: eine Person, ein Skalpell, das halbe Modul (mit Quellen zur Fallgeschichte)</li>
+</ol>
+<h2>5. SIMULIERTE ALT-KLAUSUR (60 Min)</h2>
+<p><strong>T1 (6 P).</strong> Nennen Sie die vier Felder der SDT-Matrix und definieren Sie d′ und β.</p>
+<p><em>Lösung:</em> Hit (Signal, &quot;ja&quot;), Miss (Signal, &quot;nein&quot;), False Alarm (kein Signal, &quot;ja&quot;), Correct Rejection (kein Signal, &quot;nein&quot;). d′ = Trennschärfe (Abstand der Verteilungen), β = Antwortkriterium.</p>
+<p><strong>T2 (8 P).</strong> Negative Verstärkung vs. negative Bestrafung — Definition und je ein Alltagsbeispiel.</p>
+<p><em>Lösung:</em> Negative Verstärkung: Verhalten nimmt zu, weil ein aversiver Reiz ENTFERNT wird (Gürtelton aus beim Anschnallen). Negative Bestrafung: Verhalten nimmt ab, weil ein angenehmer Reiz entfernt wird (Handy weg). Kernsatz: Verstärkung erhöht immer die Auftretenswahrscheinlichkeit.</p>
+<p><strong>T3 (8 P).</strong> Klassische Konditionierung: Zeichnen Sie das Pawlow-Schema mit CS, US, UR, CR vor und nach Konditionierung.</p>
+<p><em>Lösung:</em> Vor: US (Fleisch) → UR (Speichelfluss); CS (Glocke) neutral. Nach: CS→CR (Speichelfluss auf Glocke). Löschung = CR verschwindet ohne US-Paarung; spontane Erholung danach möglich.</p>
+<p><strong>T4 (8 P).</strong> Baddeley-Arbeitsgedächtnis: Komponenten + je eine Aufgabe, die sie belastet.</p>
+<p><em>Lösung:</em> Zentralsexecutive (Aufmerksamkeitskontrolle, Dual-Task), phonologische Schleife (Ziffern nachsprechen), visuell-räumlicher Skizzenblock (mentale Rotation), episodischer Puffer (Integration, Bindung).</p>
+<p><em>*T5 (6 P).</em> Was lernt die Psychologie aus dem Fall H.M.? (3 Sätze)</p>
+<p><em>Lösung:</em> Hippocampus nötig für Bildung deklarativer Erinnerungen, nicht für Abruf alter; prozedurales Lernen unabhängig (Basalganglien); Gedächtnis ist kein Monolith, sondern Systeme.</p>
+<p><em>*T6 (6 P).</em> Verfügbarkeitsheuristik: Definition + Beispiel + eine Bedingung, unter der sie zu systematischen Fehlern führt.</p>
+<p><em>Lösung:</em> Leichter Abruf = wahrscheinlicher geschätzt; Beispiel seltene Todesursachen in Medien; Fehler, wenn Medienpräsenz ≠ Häufigkeit.</p>
+<h2>6. SIMULIERTE HAUPT-KLAUSUR (90 Min)</h2>
+<p><strong>H1 (12 P).</strong> Designen Sie ein Experiment zur Wirkung von Schlaf auf Konsolidierung: Hypothese, Gruppen, Operationalisierung, erwartete Daten, mögliche Konfunde.</p>
+<p><em>Leitfaden der Lösung:</em> 2 Gruppen (Schlaf 8h vs. Schlafentzug nach Lernphase), Wortpaar-Gedächtnistest nach 48h (beide Gruppen gleiche Wachzeit vor Test!), AV = Recall %, Konfunde: Aufmerksamkeit, Circadian, Motivation. Erwartung: Schlafgruppe besser (Konsolidierungshypothese). Punkte für saubere Operationalisierung + Konfound-Kontrolle.</p>
+<p><em>*H2 (12 P).</em> Weber-Fechner + Rechnung: Unterschiedsschwelle k=0,1 für Lautstärkeempfindung, Basisreiz 40 Phon. Ab welchem Reiz wird ein Unterschied bemerkt? Und was besagt das Weber-Gesetz allgemein?</p>
+<p><em>Lösung:</em> ΔI = k·I = 0,1·40 = 4 Phon → ab 44 Phon. Weber: ΔI/I konstant; Fechner erweitert: Empfindung wächst logarithmisch (S = k·log(I/I₀)).</p>
+<p><em>*H3 (12 P).</em> Problemlösen: Vergleichen Sie Mittel-Ziel-Analyse und Einsichtslösung anhand von Beispielen und nennen Sie je einen Beleg aus der Forschung.</p>
+<p><em>Lösung:</em> Mittel-Ziel: schrittweise Differenzreduktion, Newell &amp; Simon (Tower of Hanoi, General Problem Solver). Einsicht: plötzliche Restrukturierung, Dunker (Radiationsproblem, Gick &amp; Holyoak mit Analogie-Hinweis). Beleg: Hinweis-Experimente zeigen, dass Einsicht lernbar-analog ist.</p>
+<p><em>*H4 (10 P).</em> Dual-Process-Theorie: System 1/2 (Stanovich &amp; West; Kahneman) — Eigenschaften, je zwei Alltagsphänomene, eine praktische Konsequenz.</p>
+<p><em>Lösung:</em> S1: schnell, automatisch, intuitiv, parallel; S2: langsam, kontrolliert, kapazitätsbegrenzt. Phänomene: Gesichtserkennen vs. Kopfrechnen 17·23; Anker-Effekt vs. bewusste Gegenrechnung. Konsequenz: kognitive Verzerrungen sind S1-Signaturen; Entschärfung durch S2-Prompts (Checklisten).</p>
+<p><em>*H5 (10 P).</em> Vergleich klassische vs. operante Konditionierung: 4 Dimensionen, Tabelle.</p>
+<p><em>Lösung:</em> (1) Was gelernt wird: Reiz-Reiz vs. Verhalten-Folge. (2) Beginn der Reaktion: reflektorisch vs. spontan/emittiert. (3) Rolle des Organismus: passiv vs. aktiv. (4) Anwendung: Therapie (Phobien, Gegenkonditionierung) vs. Verhaltensmodifikation (Token Economies, Erziehung).</p>
+<p><em>*H6 (8 P).</em> Zeichnen und beschriften Sie: Aufbau eines Neurons, und skizzieren Sie den Verlauf des Aktionspotentials (Phasen, Ionen).</p>
+<p><em>Lösung:</em> Dendriten, Soma, Axon, Myelin, Synapse. AP: Ruhemembran −70 mV, Depolarisation (Na+ ein), Spitze ~+40 mV, Repolarisation (K+ aus), Hyperpolarisation, Refraktärzeit; saltatorische Leitung an Ranvierschen Schnürringen.</p>
+<h2>7. Strategy</h2>
+<ul>
+<li>Experiment recitation is the exam currency: for every theory, know WHO, WHAT was varied/measured, ONE finding, ONE criticism</li>
+<li>Draw the models (memory boxes, SDT matrix, AP curve) from memory — 10 minutes daily beats re-reading</li>
+<li>Build flashcard pairs front: term / back: definition + example + one experiment</li>
+</ul>
+<h2>8. VOLLSTÄNDIGE KURSNOTIZEN (the semester in condensed notes)</h2>
+<h3>Block A: Das biologische Substrat</h3>
+<ul>
+<li><strong>Neuron</strong>: Dendriten (Empfang) → Soma (Integration) → Axon (Weiterleitung, saltatorisch an Ranvierschen Schnürringen) → Synapse. Glia: Myelin (Oligodendrozyten ZNS), Unterstützung.</li>
+<li><strong>Aktionspotential</strong>: Ruhe −70 mV (Na+/K+-Pumpe); überschwelliger Reiz → Na+-Kanäle öffnen (Depolarisation bis +40 mV) → K+ aus (Repolarisation) → kurze Hyperpolarisation; absolute/relative Refraktärzeit begrenzen Feuerrate. Alles-oder-nichts: Amplitude konstant, Frequenz codiert Intensität.</li>
+<li><strong>Synapse</strong>: präsynaptische Ca²⁺-Einstrom → Vesikel-Exozytose → Transmitter diffundiert → Rezeptor (ionotrop schnell / metabotrop langsam via second messenger). Transmitter: Glutamat (exzitatorisch), GABA (inhibitorisch), Dopamin (Belohnung, Motorik), Serotonin (Stimmung), Azetylcholin (Muskel, Gedächtnis), Noradrenalin (Erregung).</li>
+<li><strong>Neuroanatomie in Prüfungspunkten</strong>: Hippocampus (deklaratives Gedächtnis, Konsolidierung), Amygdala (Furcht, emotionale Bewertung), Basalganglien (prozedural, Gewohnheiten), Präfrontalkortex (Exekutivfunktionen, Arbeitsgedächtnis), Kleinhirn (Motorik, auch kognitive Anteile).</li>
+<li><strong>Methoden</strong>: EEG (Zeitauflösung hoch, Ort niedrig), fMRI (umgekehrt, BOLD = indirekt), TMS (kausal, Störung), Läsionen (kausal-natürlich, aber unspezifisch). Prüfungssatz: nur Kombination erlaubt sichere Aussagen.</li>
+<li><strong>Plastizität</strong>: Hebbsche Regel („fire together, wire together&quot;), LTP im Hippocampus: starke Reizung → verstärkte Synapse (NMDA-Rezeptor als Koinzidenz-Detektor). Die Zellbasis von Lernen.</li>
+</ul>
+<h3>Block B: Wahrnehmen</h3>
+<ul>
+<li><strong>Transduktion</strong>: Reizenergie → Rezeptorpotential → Aktionspotential. Sinnesschwellen: absolute (Reiz überhaupt merkbar) vs. Unterschiedsschwelle (ΔI); Weber: ΔI/I = k konstant; Fechner: S = k·log(I/I₀) (Empfindung wächst logarithmisch); Stevens: Potenzfunktion.</li>
+<li><strong>SDT</strong>: 2 Verteilungen (Rauschen vs. Signal+Rauschen); Antwort hängt von d′ (Trennschärfe, Sensorik) und Kriterium β (Strategie) ab. Anwendungen: Radiologie, Zeugen, Dopingtests. Kriteriumsverschiebung (Belohnung für „ja&quot;) erhöht Hit UND False Alarm, d′ bleibt.</li>
+<li><strong>Gestalt</strong>: Prägnanz (Eltern-Gesetz), Nähe, Ähnlichkeit, guter Fortsetzung, Geschlossenheit, gemeinsames Schicksal, Figur-Grund. Neuro-Schiene: Prägnanz wirkt bereits im visuellen Kortex (Rezipientenfelde).</li>
+<li><strong>Aufmerksamkeit</strong>: Selektion früh (Broadbent Filter) vs. spät (Late Selection); Dichotisches Hören + Cocktail-Party-Effekt; Kosten der geteilten Aufmerksamkeit; Bottom-up (Salienz) vs. Top-down (Aufgabe). Change Blindness und Inattentional Blindness als Prüfungsklassiker.</li>
+</ul>
+<h3>Block C: Lernen</h3>
+<ul>
+<li><strong>Klassische Konditionierung</strong> (Pawlow): Reiz-Reiz-Lernen. CS + US-Paarung → CR. Phänomene: Löschung (ohne US-Paarung), spontane Erholung, Generalisierung/Diskrimination, Gegenkonditionierung, höhere Ordnung. Rescorla: Konditionierung ist Vorhersage-Lernen (Kontingenz, nicht bloße Paarung).</li>
+<li><strong>Operante Konditionierung</strong> (Skinner): Verhalten-Folge-Lernen. Vierfelder-Schema (siehe Pack-Abschnitt 3). Schedules: fixed ratio (hohe Rate, Post-Reinforcement-Pause), variable ratio (am widerstandsfähigsten gegen Löschung — Glücksspiel), fixed/variable interval (Zeit-Takt). Shaping = schrittweises Nähern an Zielverhalten.</li>
+<li><strong>Beobachtungslernen</strong> (Bandura, Bobo-Doll): kein eigenes Verstärkungserlebnis nötig; Aufmerksamkeit → Behalten → Reproduktion → Motivation. Lernen ohne Leistung (Latenz-Lernen, Tolman: kognitive Karten).</li>
+<li><strong>Kategorien &amp; Konzepte</strong>: prototypische vs. exemplarische Repräsentation; Basis-Level-Kategorien am schnellsten.</li>
+</ul>
+<h3>Block D: Gedächtnis</h3>
+<ul>
+<li><strong>Mehrspeicher</strong>: Sensorisch (Sekundenbruchteile, ikonisch/echoisch) → Kurzzeit/Arbeitsgedächtnis (~7±2, 15-30 s ohne Rehearsal) → Langzeit (unbegrenzt). Kodierung: visuell/akustisch kurz, semantisch lang.</li>
+<li><strong>Baddeley</strong>: Zentralexecutive (Kontrolle) + phonologische Schleife (sprachlich, Wortlängeneffekt) + visuell-räumlicher Skizzenblock + episodischer Puffer (Integration). Dual-Task-Logik: Deren Störung lokalisiert die Komponente.</li>
+<li><strong>Vergessen</strong>: Ebbinghaus-Kurve (steil am Anfang, dann flach); Interferenz (proaktiv/retroaktiv) stärkerer Kandidat als reiner Zerfall; Retrieval Cues: Kontexteffekte (Godden &amp; Baddeley Taucher), Encoding Specificity.</li>
+<li><strong>Amnesien</strong>: H.M. (anterograd deklarativ; prozedural intakt — Spiegelzeichnen); Korsakow (Alkohol, retrograd+anterograd). Dissoziation deklarativ/prozedural = Prüfungswährung schlechthin.</li>
+</ul>
+<h3>Block E: Denken</h3>
+<ul>
+<li><strong>Problemlösen</strong>: Sätze von Newell &amp; Simon (Probletraum, Operatorsuche); Mittel-Ziel-Analyse (rekursive Differenzreduktion); Einsicht (Duncker, Köhler: „um-die-Ecke-Denken&quot;) vs. schrittweise; Hindernisse: Einstellung (Wasserkrug, Luchins), funktionale Gebundenheit (Kerzen-Problem, Duncker).</li>
+<li><strong>Urteile</strong>: Verfügbarkeit (Leichtigkeit des Abrufs), Repräsentativität (Ähnlichkeit statt Basisraten → Linda-Problem, Konjunktionsfehler), Anker und Adjustierung. Basistraten-Verfehlung ist der Prüfungsklassiker (Taxi-Problem).</li>
+<li><strong>Entscheiden</strong>: Expected Utility vs. Prospect Theory (Kahneman &amp; Tversky): Verlustaversion (Verluste wiegen ~2×), Referenzpunktabhängigkeit, diminishing sensitivity. Satisficing (Simon) statt Optimieren: begrenzte Rationalität.</li>
+<li><strong>Kreativität</strong>: Konvergent vs. divergent (Guilford), Remote Associates, Inkubationseffekte.</li>
+</ul>
+<h2>9. FLASHCARDS (30, front → back)</h2>
+<ol>
+<li>Ruhemembranpotential? → −70 mV</li>
+<li>AP-Spitze? → ca. +40 mV</li>
+<li>Saltatorisch heißt? → springspringend an Ranvierschen Schnürringen</li>
+<li>Alles-oder-nichts? → Amplitude konstant, Frequenz codiert</li>
+<li>Glutamat / GABA? → exzitatorisch / inhibitorisch</li>
+<li>Hippocampus? → deklaratives Gedächtnis, Konsolidierung</li>
+<li>Amygdala? → Furchtkonditionierung, Emotionsbewertung</li>
+<li>Basalganglien? → prozedurales Lernen, Gewohnheiten</li>
+<li>fMRI misst? → BOLD (indirekte Blut-Sauerstoff-Änderung)</li>
+<li>Hebb? → fire together, wire together</li>
+<li>LTP-Mechanismus? → NMDA-Koinzidenz → verstärkte Synapse</li>
+<li>Weber? → ΔI/I = konstant</li>
+<li>Fechner? → Empfindung wächst logarithmisch</li>
+<li>SDT d′? → Trennschärfe der Verteilungen</li>
+<li>β erhöhen (ja-Sage-Neigung)? → Hit UND False Alarm steigen</li>
+<li>Gestalt-Elterngesetz? → Gesetz der Prägnanz</li>
+<li>Broadbent? → Frühe Selektion (Filter)</li>
+<li>Cocktail-Party-Effekt? → eigener Name im unbeachteten Ohr dringt durch</li>
+<li>Change Blindness? → fehlende Änderung ohne Aufmerksamkeitsfokus</li>
+<li>CS/US/CR? → konditionierter Reiz / unkonditionierter Reiz / konditionierte Reaktion</li>
+<li>Löschung + spontane Erholung? → CR verschwindet, kehrt nach Pause zurück</li>
+<li>Rescorla? → Kontingenz (Vorhersage), nicht bloße Paarung</li>
+<li>Variable ratio? → löschungsresistenteste Verstärkung (Glücksspiel)</li>
+<li>Bobo-Doll zeigt? → Beobachtungslernen ohne eigene Verstärkung</li>
+<li>7±2? → Kapazität des Kurzzeitgedächtnisses (Miller)</li>
+<li>Wortlängeneffekt? → längere Wörter → weniger im Recall (phonologische Schleife)</li>
+<li>H.M.? → anterograde Amnesie deklarativ, prozedural intakt</li>
+<li>Ebbinghaus? → Vergessenskurve: steil zuerst, dann flach</li>
+<li>Linda-Problem? → Konjunktionsfehler (Repräsentativität)</li>
+<li>Verlustaversion? → Verluste schmerzen ~2× mehr als Gewinne freuen</li>
+</ol>
+<h2>10. KLAUSUR 3 — ENDKLAUSUR-SIMULATION (90 Min)</h2>
+<p><strong>N1 (10 P).</strong> Ein Flughafen-Screener soll Waffen erkennen. Nach einem Terroralarm wird ihm befohlen, lieber öfter Alarm zu schlagen. Konstruieren Sie die SDT-Analyse: Was passiert mit Hit, Miss, False Alarm, d′? Was wäre eine sinnvolle Alternative zur Kriteriumsverschiebung?</p>
+<p><em>Lösung:</em> Kriterium Richtung „ja&quot;: Hit↑, False Alarm↑, Miss↓, Correct Rejection↓, d′ unverändert (kein besseres Sehen). Alternative: Training/Technologie → d′-Erhöhung (Signalverstärkung, bessere Reize), Rotation gegen Ermüdung.</p>
+<p><strong>N2 (10 P).</strong> Erklären Sie LTP als Zellbasis von Lernen in 6 Sätzen und benennen Sie, warum die NMDA-Eigenschaft „Koinzidenz-Detektor&quot; genau zur Hebbschen Regel passt.</p>
+<p><em>Lösung:</em> Prä + Post nahezu gleichzeitig aktiv → Mg²⁺-Block des NMDA-Kanals gelöst → Ca²⁺-Einstrom → Kaskade (u.a. AMPA-Einbau) → Postsynapse empfindlicher → später alleiniger Prä-Reiz reicht. Koinzidenz-Detektion = die Implementierung von „fire together, wire together&quot;.</p>
+<p><em>*N3 (12 P).</em> Ein Schüler entwickelt Prüfungsangst. Konstruieren Sie die Entstehung klassisch-konditioniert (Hörsaal = CS?) UND die therapeutische Gegenkonditionierung; grenzen Sie ab, warum dies keine operante Konditionierung ist.</p>
+<p><em>Leitfaden:</em> US: frühe Demütigung/Fehlleistung → NS: Hörsaal → CS; CR: Herzklopfen, Schwitzen. Gegenkonditionierung: Entspannung + schrittweise Hörsaal-Exposition, neue sichere Erfahrungen koppeln. Kein operantes Element, weil die Reaktion reflektorisch (nicht durch Folgen des Verhaltens geformt) ist; Vermeidung (wegbleiben) dagegen wäre operant (Angst-Reduktion verstärkt).</p>
+<p><em>*N4 (10 P).</em> Dual-Task: Probanden wiederholen mientras „das das das&quot; beim Lernen von Wortlisten und beim Mentalen Drehen von Figuren. Welcher Baddeley-Baustein ist betroffen und warum fällt die Wordlisten-Leistung stärker?</p>
+<p><em>Lösung:</em> Phonologische Schleife (artikulatorische Suppression blockiert Rehearsal). Wortlisten → verbal, stark abhängig; mentale Rotation → Skizzenblock, kaum betroffen.</p>
+<p><em>*N5 (10 P).</em> Taxi-Problem (Kahneman/Tversky): Zeugen 80% korrekt Blau vs. Grün; Basis: 85% Blau. Wie hoch ist P(Grün|„grün&quot;)? Führen Sie die Bayes-Rechnung vor und nennen Sie die Heuristik, deren Falle hier sichtbar wird.</p>
+<p><em>Lösung:</em> P(grün-hörig): 0,15·0,80=0,12; P(blau-hörig): 0,85·0,20=0,17. P(Grün|grün)=0,12/(0,12+0,17)=0,12/0,29≈41%. Falle: Repräsentativität (Zeugenaussage als Repräsentation nehmen) statt Basistrate kombinieren.</p>
+<p><em>*N6 (8 P).</em> Vergleichen SieExpected-Utility und Prospect Theory am Beispiel: 50% Chance 1000€ vs. sichere 480€. Was sagt jede Theorie, was zeigen empirische Befunde meist?</p>
+<p><em>Lösung:</em> EU: EW=500 &gt; 480 → Wahl der Chance. Prospect Theory: Referenzpunkt + Verlustaversion + diminishing sensitivity: viele wählen das Sichere (Risikoaversion im Gewinnbereich). Empirie: überwiegend sichere Wahl im Gewinnbereich, Risikosuche im Verlustbereich — der Spiegel-Effekt.</p>
+<h2>11. Draw-from-memory drills (daily 10 min)</h2>
+<ol>
+<li>Neuron vollständig beschriften</li>
+<li>Aktionspotential-Kurve mit 5 Phasen</li>
+<li>SDT-Matrix 2×2 mit Verteilungen-Skizze</li>
+<li>Baddeley-Boxen</li>
+<li>Pawlow-Schema vor/nach</li>
+<li>Vierfelder-Schema operant</li>
+<li>Ebbinghaus-Kurve aus dem Kopf</li>
+<li>Kahneman-Prospect-Wertefunktion (S-Form, Verlustseite steiler)</li>
+</ol>
+</div>
+<footer>
+<span class="dm">b / study</span>
+<span class="dm">WI SE 26/27 &middot; ALWAYS CURRENT</span>
+</footer>
+</div>
+</body>
+</html>
