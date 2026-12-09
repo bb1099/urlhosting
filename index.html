@@ -3,130 +3,206 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#141118" />
-<title>the board</title>
+<meta name="theme-color" content="#121316" />
+<title>b</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12'%3E%3Cg fill='none' stroke='%23f0704d' stroke-linecap='round'%3E%3Cpath d='M4,1 V11' stroke-width='1.8'/%3E%3Cpath d='M2.5,8 H9.5' stroke-width='1.35'/%3E%3C/g%3E%3C/svg%3E" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { background: #141118; }
+  html { background: #121316; }
   body {
     min-height: 100vh;
+    background: #121316;
+    color: #e8e6e3;
     font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: #efe9e2;
-    background: linear-gradient(180deg, #141118 0%, #1a1522 60%, #141118 100%);
-    padding: max(28px, env(safe-area-inset-top)) 20px 60px;
+    padding: max(30px, env(safe-area-inset-top)) 22px 70px;
     -webkit-tap-highlight-color: transparent;
   }
-  header { max-width: 680px; margin: 0 auto 34px; }
-  h1 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 400;
-    font-size: 26px;
-    letter-spacing: 0.5px;
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  /* header: the mark once, the name once */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid #2a2c31;
   }
-  header p {
+  .mark { flex: 0 0 auto; }
+  .ident h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+  .ident .dm {
     margin-top: 8px;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: #a89f96;
-    max-width: 420px;
+    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #4c4f57;
   }
-  main { max-width: 680px; margin: 0 auto; }
+  .motto {
+    margin-top: 26px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #a9a7a4;
+    max-width: 340px;
+    font-weight: 300;
+  }
+
+  /* section label: dot-matrix, data voice */
+  .seclab {
+    margin: 40px 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .seclab .dm {
+    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #4c4f57;
+  }
+  .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin-left: 14px; }
+
+  /* panels: matte glass cards on hairlines */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
   }
   a.card {
+    position: relative;
     display: block;
-    background: rgba(255, 246, 234, 0.045);
-    border: 1px solid rgba(255, 246, 234, 0.12);
-    border-radius: 14px;
+    background: #16181c;
+    border: 1px solid #2a2c31;
+    border-radius: 12px;
     padding: 18px 18px 16px;
     text-decoration: none;
     color: inherit;
-    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
   }
   a.card:hover, a.card:active {
-    background: rgba(255, 246, 234, 0.08);
-    border-color: rgba(255, 246, 234, 0.25);
+    border-color: #4c4f57;
+    background: #191b20;
     transform: translateY(-1px);
   }
-  .card .tag {
-    display: inline-block;
-    font-size: 10.5px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: #d9a06b;
-    margin-bottom: 9px;
+  a.card.soon { opacity: 0.55; }
+  .card .dm {
+    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 2.5px;
+    color: #4c4f57;
+    margin-bottom: 10px;
   }
-  .card h2 {
-    font-family: Georgia, serif;
-    font-weight: 400;
-    font-size: 18px;
-    letter-spacing: 0.3px;
-  }
+  .card h2 { font-size: 16.5px; font-weight: 700; letter-spacing: -0.2px; }
   .card p {
     margin-top: 7px;
-    font-size: 13px;
-    line-height: 1.45;
-    color: #a89f96;
-  }
-  .card .meta {
-    margin-top: 12px;
-    font-size: 11px;
-    letter-spacing: 0.6px;
-    color: #7d746c;
-  }
-  .empty {
-    max-width: 680px;
-    margin: 30px auto 0;
     font-size: 12.5px;
-    color: #7d746c;
-    line-height: 1.6;
+    line-height: 1.5;
+    color: #a9a7a4;
+    font-weight: 300;
+  }
+  .card .stat {
+    margin-top: 14px;
+    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    color: #4c4f57;
+  }
+  /* the status dot: restrained, in the gray voice */
+  .dot {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #4c4f57;
+  }
+  .dot.live { background: #e8e6e3; }
+
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid #2a2c31;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer .dm {
+    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 2px;
+    color: #4c4f57;
   }
   @media (max-width: 420px) {
-    h1 { font-size: 22px; }
+    .ident h1 { font-size: 26px; }
+    .mark svg { width: 44px; height: 44px; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>the board</h1>
-  <p>One place for everything being designed. Every card below opens a live prototype or mockup in the browser. Nothing to download, always current.</p>
-</header>
-<main>
+<div class="wrap">
+
+  <header>
+    <div class="mark">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52">
+        <g fill="none" stroke="#f0704d" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20,8 V56" stroke-width="4.5"/>
+          <path d="M20,28 V46 Q20,56 30,56 H42 Q52,56 52,46 V28" stroke-width="4.5"/>
+          <path d="M30,44 H42" stroke-width="3.4"/>
+        </g>
+      </svg>
+    </div>
+    <div class="ident">
+      <h1>b</h1>
+      <div class="dm">THE NET &middot; WELCOME</div>
+    </div>
+  </header>
+
+  <p class="motto">Broad in focus, relentless in standard. Everything below is live and current.</p>
+
+  <div class="seclab"><span class="dm">DISPLAY</span><span class="rule"></span></div>
   <div class="grid" id="grid"></div>
-</main>
+
+  <footer>
+    <span class="dm">b</span>
+    <span class="dm">ONE BOARD &middot; ALWAYS CURRENT</span>
+  </footer>
+
+</div>
 <script>
-  // THE CATALOG. Every panel on this board is one entry here.
-  // New prototype or mockup = one new folder in this repo + one
-  // new entry in this list. The board updates on the next refresh.
+  // THE CATALOG: one entry per panel. New prototype = new folder
+  // in this repo + one entry here. The board updates on refresh.
   const PANELS = [
     {
       href: "/urlhosting/first-light/",
-      tag: "postcard",
+      tag: "POSTCARD",
       title: "first light",
       desc: "Animated sunrise: sea, god rays, caustics, one boat. The caption types itself while the sunrise holds its breath.",
-      date: "Dec 2026"
+      date: "DEC 2026",
+      live: true
     },
     {
       href: "/urlhosting/website-frame/",
-      tag: "website frame",
+      tag: "WEBSITE",
       title: "website frame",
-      desc: "The frame of the eventual website, built here first as a live mockup. Card activates when the first draft lands.",
-      date: "coming"
+      desc: "The frame of the eventual website, built here first as a live mockup. Activates when the first draft lands.",
+      date: "PENDING",
+      live: false
     }
   ];
   const grid = document.getElementById('grid');
   for (const p of PANELS) {
     const a = document.createElement('a');
-    a.className = 'card';
+    a.className = 'card' + (p.live ? '' : ' soon');
     a.href = p.href;
     a.innerHTML =
-      '<span class="tag">' + p.tag + '</span>' +
+      '<span class="dot' + (p.live ? ' live' : '') + '"></span>' +
+      '<div class="dm">' + p.tag + '</div>' +
       '<h2>' + p.title + '</h2>' +
       '<p>' + p.desc + '</p>' +
-      '<div class="meta">' + p.date + '</div>';
+      '<div class="stat">' + p.date + '</div>';
     grid.appendChild(a);
   }
 </script>
