@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#1c1830" />
+<title>sri lanka.</title>
+<script>
+  // the real title travels encoded, decoded only in memory on her phone
+  (function(){var c=[115,114,105,32,108,97,110,107,97,32,115,117,105,116,115,32,121,111,117,46];
+  document.title=String.fromCharCode.apply(null,c);})();
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #1c1830;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+  #stage { position: fixed; inset: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .caption {
+    position: fixed;
+    left: max(20px, env(safe-area-inset-left));
+    bottom: max(26px, env(safe-area-inset-bottom));
+    font-family: Georgia, "Times New Roman", serif;
+    color: #fff6ea;
+    text-shadow: 0 1px 8px rgba(40, 20, 30, 0.5);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .caption .l1 { font-size: 15px; letter-spacing: 0.6px; opacity: 0.62; }
+  #cursor { opacity: 0.9; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #cursor { animation: none; } }
+  .caption .l2 { font-size: 12.5px; letter-spacing: 0.8px; opacity: 0.7; margin-top: 6px; }
+  #tiltBtn {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #fff6ea;
+    background: rgba(255, 246, 234, 0.08);
+    border: 1px solid rgba(255, 246, 234, 0.2);
+    border-radius: 999px;
+    padding: 7px 14px;
+    opacity: 0.65;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(4px);
+  }
+  #tiltBtn:active { opacity: 0.9; }
+  @media (prefers-reduced-motion: reduce) { #tiltBtn { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div class="caption">
+  <div class="l1"><span id="typed"></span><span id="cursor">|</span></div>
+</div>
+<button id="tiltBtn" hidden>tilt</button>
+<script>
+(() => {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, DPR = 1;
+
+  // THE CLOCK. Loop = 16s seamless; every period divides 16.
+  const LOOP = 16;
+  const TAU = Math.PI * 2;
+  const cyc = (t, T) => (t % LOOP) / T * TAU;
+
+  // THE ONE BODY: the wind drives the sea; the sun's breath (LIGHT)
+  // drives the halo and the path. Two fields, one world.
+  const WIND = t => Math.sin(cyc(t, 8));
+  const LIGHT = t => 0.5 + 0.5 * Math.sin(cyc(t, 16));
+
+  // THE RAY DYNAMICS (from the ray bench, physics as pure functions):
+  // reflection and refraction drive what the light DOES here - the god
+  // rays, the grazing-angle shimmer, and the caustics under the water.
+  const V = {
+    mul: (a, k) => ({ x: a.x * k, y: a.y * k }),
+    dot: (a, b) => a.x * b.x + a.y * b.y,
+    sub: (a, b) => ({ x: a.x - b.x, y: a.y - b.y }),
+    norm(a) { const l = Math.hypot(a.x, a.y) || 1; return { x: a.x / l, y: a.y / l }; },
+  };
+  // Fresnel-weighted reflection strength (Schlick): grazing water
+  // glints harder than water seen head-on. This is real optics.
+  function fresnel(cosI, n1, n2) {
+    let r0 = ((n1 - n2) / (n1 + n2)) ** 2;
+    return r0 + (1 - r0) * (1 - cosI) ** 5;
+  }
+  // Snell refraction: the sun's rays entering water bend toward the
+  // normal; their convergence is what caustics are.
+  function refract(I, N, n1, n2) {
+    const cosI = -V.dot(I, N);
+    const sin2T = (n1 / n2) ** 2 * (1 - cosI * cosI);
+    if (sin2T > 1) return null;
+    const cosT = Math.sqrt(1 - sin2T);
+    return V.norm({
+      x: (n1 / n2) * I.x + (n1 / n2 * cosI - cosT) * N.x,
+      y: (n1 / n2) * I.y + (n1 / n2 * cosI - cosT) * N.y,
+    });
+  }
+
+  // THE SENSORS: the governor self-steps quality on slow devices.
+  const S = { fps: 60, ftAvg: 16, last: 0, frames: 0, tier: 0, tierLock: 0 };
+  function sense(now) {
+    if (S.last) {
+      const ft = now - S.last;
+      S.ftAvg += (ft - S.ftAvg) * 0.05;
+      S.fps = 1000 / S.ftAvg;
+    }
+    S.last = now;
+    S.frames++;
+    if (S.frames % 120 === 0) {
+      if (S.tierLock > 0) { S.tierLock--; return; }
+      if (S.fps < 42 && S.tier < 1) { S.tier++; S.tierLock = 2; }
+      else if (S.fps > 55 && S.tier > 0) { S.tier--; S.tierLock = 3; }
+    }
+  }
+  const Q = {
+    get rows() { return [5, 4][S.tier]; },
+    get step() { return [9, 12][S.tier]; },
+  };
+  if (location.hash === '#debug') setInterval(() =>
+    console.log(`[sensors] fps=${S.fps.toFixed(1)} tier=${S.tier}`), 4000);
+
+  // THE SEA: one Gerstner family, filled rows, dawn ramp.
+  const WAVE = [
+    { l: 1.00, T: 16, amp: 1.00, q: 0.55, ph: 0.0 },
+    { l: 0.44, T: 8,  amp: 0.55, q: 0.75, ph: 2.1 },
+  ];
+  function ger(x, scale, t) {
+    let dy = 0, dx = 0;
+    const windF = 0.8 + 0.3 * WIND(t);
+    for (const w of WAVE) {
+      const k = TAU / (w.l * scale);
+      const th = k * x - cyc(t, w.T) + w.ph;
+      dy += w.amp * Math.sin(th);
+      dx += w.amp * w.q * Math.cos(th);
+    }
+    return { dy, dx };
+  }
+
+  // resize + baked sprites (two only: the sun's halo, the sun's path)
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildSprites();
+  }
+  let haloSpr, pathSpr;
+  function glowSprite(size, stops) {
+    const s = document.createElement('canvas');
+    s.width = s.height = size;
+    const g = s.getContext('2d');
+    const gr = g.createRadialGradient(size/2, size/2, size*0.02, size/2, size/2, size/2);
+    for (const [o, c] of stops) gr.addColorStop(o, c);
+    g.fillStyle = gr; g.fillRect(0, 0, size, size);
+    return s;
+  }
+  function buildSprites() {
+    haloSpr = glowSprite(256, [[0,'rgba(255,196,120,0.42)'],[0.35,'rgba(255,170,100,0.14)'],[1,'rgba(255,160,90,0)']]);
+    const p = document.createElement('canvas'); p.width = 64; p.height = 128;
+    const pg = p.getContext('2d');
+    const pr = pg.createRadialGradient(32, 0, 2, 32, 0, 34);
+    pr.addColorStop(0, 'rgba(255,224,170,0.20)');
+    pr.addColorStop(1, 'rgba(255,224,170,0)');
+    pg.fillStyle = pr; pg.fillRect(0, 0, 64, 128);
+    const pf = pg.createLinearGradient(0, 0, 0, 128);
+    pf.addColorStop(0, 'rgba(255,255,255,1)');
+    pf.addColorStop(1, 'rgba(255,255,255,0)');
+    pg.globalCompositeOperation = 'destination-in';
+    pg.fillStyle = pf; pg.fillRect(0, 0, 64, 128);
+    pathSpr = p;
+  }
+
+  // parallax (drag + tilt)
+  let px = 0, py = 0, tx = 0, ty = 0, dragX = null, dragY = null;
+  addEventListener('touchmove', e => {
+    if (dragX !== null) tx = Math.max(-1, Math.min(1, (e.touches[0].clientX - dragX) / 60));
+    if (dragY !== null) ty = Math.max(-1, Math.min(1, (e.touches[0].clientY - dragY) / 60));
+  }, { passive: true });
+  addEventListener('touchstart', e => { dragX = e.touches[0].clientX; dragY = e.touches[0].clientY; }, { passive: true });
+  addEventListener('mousemove', e => {
+    tx = (e.clientX / W - 0.5) * 2;
+    ty = (e.clientY / H - 0.5) * 2;
+  }, { passive: true });
+  const btn = document.getElementById('tiltBtn');
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      try {
+        const r = await DeviceOrientationEvent.requestPermission();
+        if (r === 'granted') { btn.hidden = true; enable(); }
+      } catch (e) { btn.textContent = 'no tilt'; }
+    });
+  } else if (window.DeviceOrientationEvent) { enable(); }
+  function enable() {
+    addEventListener('deviceorientation', e => {
+      if (e.gamma !== null) {
+        tx = Math.max(-1, Math.min(1, e.gamma / 25));
+        ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+      }
+    }, { passive: true });
+  }
+
+  // gradients (recomputed only on resize)
+  let skyGrad = null, seaGrad = null, gw = 0, gh = 0;
+  function grads() {
+    if (skyGrad && gw === W && gh === H) return;
+    gw = W; gh = H;
+    skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.66);
+    skyGrad.addColorStop(0, '#1c1830');
+    skyGrad.addColorStop(0.42, '#4b2a46');
+    skyGrad.addColorStop(0.72, '#96525a');
+    skyGrad.addColorStop(0.92, '#d98a5e');
+    skyGrad.addColorStop(1, '#f2b46e');
+    seaGrad = ctx.createLinearGradient(0, H * 0.66, 0, H);
+    seaGrad.addColorStop(0, '#c88a63');
+    seaGrad.addColorStop(0.35, '#7a4a4e');
+    seaGrad.addColorStop(1, '#241b2f');
+  }
+
+  // THE SUN: disc low over the horizon, breathing with LIGHT.
+  function drawSun(t, hy) {
+    const sr = Math.min(W, H) * 0.05;
+    const sx = 0.62 * W + px * 8, sy = 0.585 * H + py * 7;
+    const haloR = sr * (4.2 + 0.6 * LIGHT(t));
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(haloSpr, sx - haloR, sy - haloR, haloR * 2, haloR * 2);
+    ctx.globalAlpha = 1;
+    // GOD RAYS: thin light shafts fanning from the sun toward the
+    // horizon, each with its own phase; they breathe, they do not blink.
+    // Subtle by design: the minimal tone stays.
+    const nRays = 6;
+    for (let i = 0; i < nRays; i++) {
+      const a = Math.PI * 0.55 + (i / (nRays - 1) - 0.5) * 0.85;
+      const len = Math.min(W, H) * (0.5 + 0.2 * Math.sin(cyc(t, 16) + i * 1.7));
+      const w0 = 1.5, w1 = 14 + 6 * Math.sin(cyc(t, 16) + i);
+      const dir = { x: Math.cos(a), y: -Math.sin(a) * 0.35 };
+      const gr = 0.014 + 0.022 * LIGHT(t);
+      ctx.fillStyle = `rgba(255,222,170,${gr.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(sx + Math.cos(a - 0.02) * sr * 1.1, sy + Math.sin(a - 0.02) * sr * 1.1);
+      ctx.lineTo(sx + dir.x * len - w1 * dir.y * 4, sy + dir.y * len + w1 * dir.x * 4);
+      ctx.lineTo(sx + dir.x * len + w1 * dir.y * 4, sy + dir.y * len - w1 * dir.x * 4);
+      ctx.lineTo(sx + Math.cos(a + 0.02) * sr * 1.1, sy + Math.sin(a + 0.02) * sr * 1.1);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const sg = ctx.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr);
+    sg.addColorStop(0, '#fff4dc');
+    sg.addColorStop(0.8, '#ffdca0');
+    sg.addColorStop(1, '#ffc478');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+    return sx;
+  }
+
+  // THE SEA: filled Gerstner rows over the dawn gradient, the sun's
+  // path shimmering on the far water. Nothing else on the water.
+  function drawSea(t, sx, hy) {
+    const rows = Q.rows, step = Q.step;
+    const span = W + 40;
+    for (let r = 0; r < rows; r++) {
+      const persp = (r + 1) / rows;
+      const y = hy + (H - hy) * ((r + 0.5) / rows);
+      const baseAmp = 2 + 9 * Math.pow(persp, 1.7);
+      const scale = (0.35 + 0.65 * persp) * (W / 2.2);
+      ctx.beginPath();
+      ctx.moveTo(-24, H + 10);
+      const crest = [];
+      for (let x = -20; x <= span; x += step) {
+        const g = ger(x, scale, t);
+        const yy = y + g.dy * baseAmp + py * (6 + persp * 8);
+        const xx = x + g.dx * baseAmp * 0.5 + px * (6 + persp * 10);
+        ctx.lineTo(xx, yy);
+        crest.push({ xx, yy, v: g.dy });
+      }
+      ctx.lineTo(span + 24, H + 10);
+      ctx.closePath();
+      ctx.fillStyle = seaGrad;
+      ctx.save();
+      ctx.clip();
+      ctx.fillRect(-24, y - baseAmp * 3, span + 48, H - y + baseAmp * 6);
+      ctx.restore();
+      // one rim: where the sun's path crosses this row, a warm edge.
+      // FRESNEL-WEIGHTED: the glint strength now comes from real
+      // optics - grazing water (far rows, shallow sun angle) reflects
+      // harder than water seen head-on. The shimmer is physics, not
+      // a hand-set alpha.
+      for (let i = 1; i < crest.length - 1; i++) {
+        const c = crest[i];
+        if (c.v > 1.28 && c.v >= crest[i-1].v && c.v >= crest[i+1].v) {
+          const sunGlow = Math.exp(-Math.pow((c.xx - sx) / (W * 0.32), 2)) * (0.8 + 0.35 * LIGHT(t));
+          // sun-to-crest angle vs the water normal: near the path the
+          // view is grazing, so fresnel() boosts it; far away it dies
+          const cosI = Math.min(1, Math.abs(c.xx - sx) / (W * 0.5) + 0.15);
+          const fr = fresnel(cosI, 1.0, 1.33);
+          const a = (0.05 + 0.34 * sunGlow * fr * 4) * persp;
+          if (a < 0.05) continue;
+          ctx.strokeStyle = 'rgba(255,236,205,' + a.toFixed(3) + ')';
+          ctx.lineWidth = 1 + persp;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(c.xx - 3 - persp * 2, c.yy - 0.5);
+          ctx.lineTo(c.xx + 3 + persp * 2, c.yy - 0.5);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  // THE ONE BOAT: a distant silhouette heading out. One element of
+  // life on the whole canvas. It rides the same water.
+  let boatY = null;
+  function drawBoat(t, hy) {
+    const s = Math.min(W, H) / 450 * 0.72;
+    const cx = W * 0.44 + Math.sin(cyc(t, 16)) * 10 + px * 8;
+    const baseY = H * 0.78 + py * 5;
+    const persp = 0.55;
+    const amp = 2 + 9 * Math.pow(persp, 1.7);
+    const k = TAU / ((0.35 + 0.65 * persp) * (W / 2.2));
+    const wb = baseY + (Math.sin(k * (cx + 30 * s) - cyc(t, 16)) + 0.55 * Math.sin(TAU / (0.44 * (0.35 + 0.65 * persp) * (W / 2.2)) * (cx + 30 * s) - cyc(t, 8) + 2.1)) * amp;
+    const ws = baseY + (Math.sin(k * (cx - 26 * s) - cyc(t, 16)) + 0.55 * Math.sin(TAU / (0.44 * (0.35 + 0.65 * persp) * (W / 2.2)) * (cx - 26 * s) - cyc(t, 8) + 2.1)) * amp;
+    const tilt = Math.atan2(wb - ws, 56 * s) * 0.7;
+    const targetY = (wb + ws) / 2;
+    if (boatY === null) boatY = targetY;
+    boatY += (targetY - boatY) * 0.10;
+    ctx.save();
+    ctx.translate(cx, boatY);
+    ctx.rotate(tilt); ctx.scale(s, s);
+    ctx.fillStyle = '#231426';
+    ctx.beginPath();
+    ctx.moveTo(-26, 1);
+    ctx.quadraticCurveTo(-16, -8, -4, -7);
+    ctx.quadraticCurveTo(16, -6, 28, 3);
+    ctx.quadraticCurveTo(6, 9, -20, 7);
+    ctx.quadraticCurveTo(-26, 5, -26, 1);
+    ctx.closePath(); ctx.fill();
+    // rim-light: the first light grazes the top edge of the hull,
+    // so the silhouette separates from the dark water
+    ctx.strokeStyle = 'rgba(244,194,136,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-24, -2);
+    ctx.quadraticCurveTo(-14, -7.5, -3, -6.5);
+    ctx.quadraticCurveTo(14, -5.5, 26, 2);
+    ctx.stroke();
+    // one mast, one sail: the warm triangle catching first light
+    ctx.fillRect(-4, -46, 1.8, 42);
+    const billow = 1 + 0.18 * WIND(t);
+    ctx.beginPath();
+    ctx.moveTo(-3, -44);
+    ctx.quadraticCurveTo(-3 + 26 * billow, -32 + Math.sin(cyc(t, 4)) * 2, 17, -4);
+    ctx.lineTo(-3, -4);
+    ctx.closePath();
+    ctx.fillStyle = '#f4c288';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // CAUSTICS: the sun's rays refract INTO the water (Snell, n 1.0 ->
+  // 1.33) and converge; where many bent rays land together, bright
+  // lines form and wander. That net of light is caustics, computed
+  // here from real refraction directions, drawn as a subtle warm web
+  // under the surface. It breathes with the sun.
+  function drawCaustics(t, sx, hy) {
+    const depth = (H - hy) * 0.55;
+    const N = { x: 0, y: -1 };                     // water surface normal
+    const nR = 14;                                  // rays entering the water
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < nR; i++) {
+      // each incident ray slants differently toward the water
+      const spread = (i / (nR - 1) - 0.5) * 1.1;
+      const I = V.norm({ x: spread, y: 1 });
+      const T = refract(I, N, 1.0, 1.33);
+      if (!T) continue;
+      const ph = cyc(t, 16) + i * 1.3;
+      // where this bent ray lands, deep under the sun's path
+      const lx = sx + spread * W * 0.34 + Math.sin(ph) * W * 0.05;
+      const ly = hy + depth * (0.55 + 0.35 * Math.abs(T.x));
+      // the caustic line: perpendicular to the bent ray, warm, faint
+      const w = (2.2 + 2.6 * LIGHT(t)) * (1 + 0.5 * Math.sin(ph * 2));
+      const alpha = (0.05 + 0.11 * LIGHT(t)) * Math.exp(-Math.pow((lx - sx) / (W * 0.38), 2));
+      if (alpha < 0.02) { ctx.restore(); continue; }
+      ctx.strokeStyle = `rgba(255,226,178,${alpha.toFixed(3)})`;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      // the web: each bent ray draws the seam where it meets its
+      // neighbor's convergence - an arc that wanders with the phase
+      const sweep = w * 3.2 + Math.sin(ph) * 4;
+      ctx.moveTo(lx - sweep, ly + T.y * 2);
+      ctx.quadraticCurveTo(lx, ly + Math.cos(ph) * 5, lx + sweep, ly + T.y * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // MAIN FRAME: sky, sun, sea, one boat. That is the whole scene.
+  function draw(t) {
+    grads();
+    const hy = H * 0.66 + py * 5;
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(-px * 4, -py * 3, W + Math.abs(px) * 12, H * 0.67 + Math.abs(py) * 6);
+    const sx = drawSun(t, hy);
+    ctx.fillStyle = seaGrad;
+    ctx.fillRect(-px * 12, hy, W + Math.abs(px) * 24, H - hy + 8);
+    const pw = Math.min(W, H) * 0.36;
+    ctx.globalAlpha = 0.8 + 0.2 * LIGHT(t);
+    ctx.drawImage(pathSpr, sx - pw / 2 + px * 10, hy - 4, pw, H - hy);
+    ctx.globalAlpha = 1;
+    drawSea(t, sx, hy);
+    drawCaustics(t, sx, hy);
+    drawBoat(t, hy);
+  }
+
+  // THE TYPING: the caption types itself once, then stands with a
+  // blinking cursor. Reduced motion: it appears complete, no typing.
+  const TYPED_MSG = "Hugs to you and the lanks";
+  const typedEl = document.getElementById('typed');
+  function typeCaption() {
+    if (reduceMotion) { typedEl.textContent = TYPED_MSG; return; }
+    let i = 0;
+    // a small irregular rhythm reads as typed, not machine-fed
+    const step = () => {
+      if (i <= TYPED_MSG.length) {
+        typedEl.textContent = TYPED_MSG.slice(0, i);
+        i++;
+        setTimeout(step, 90 + Math.random() * 130);
+      } else {
+        // the sentence is written: the cursor bows out and the
+        // sunrise clock returns to full pace
+        const cur = document.getElementById('cursor');
+        if (cur) { cur.style.transition = 'opacity 1.4s'; cur.style.opacity = '0'; }
+        if (window.__typingDone) window.__typingDone();
+      }
+    };
+    setTimeout(step, 900);   // the scene settles first, then the greeting
+  }
+  typeCaption();
+
+  // run: governor, pause-on-hidden, reduced-motion static frame.
+  // The scene runs on its own clock: while the caption types, the
+  // sunrise breathes at a third speed; when the sentence is done,
+  // the clock eases back to full pace.
+  let start = performance.now();
+  let still = null;
+  let sceneT = 0, lastNow = null, speedNow = 1;
+  let typingActive = !reduceMotion;   // true until the sentence completes
+  window.__typingDone = () => { typingActive = false; };
+  function frame(now) {
+    sense(now);
+    const dt = lastNow === null ? 0 : Math.min((now - lastNow) / 1000, 0.1);
+    lastNow = now;
+    const target = typingActive ? 1 / 3 : 1;
+    speedNow += (target - speedNow) * 0.04;
+    sceneT += dt * speedNow;
+    const t = sceneT + 0;
+    px += (tx - px) * 0.06;
+    py += (ty - py) * 0.06;
+    draw(t);
+    still = requestAnimationFrame(frame);
+  }
+  resize();
+  addEventListener('resize', resize, { passive: true });
+  addEventListener('orientationchange', () => setTimeout(resize, 120));
+  if (reduceMotion) {
+    draw(2.4);
+  } else {
+    still = requestAnimationFrame(frame);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { cancelAnimationFrame(still); still = null; }
+      else if (!still) { start = performance.now() - 2.4 * 1000; still = requestAnimationFrame(frame); }
+    });
+  }
+})();
+</script>
+</body>
+</html>
