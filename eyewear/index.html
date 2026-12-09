@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f4f5f7" />
+<title>Lumière CRM — Demo</title>
+<style>
+  :root { --bg:#f4f5f7; --panel:#fff; --ink:#1c2330; --sub:#6b7280; --line:#e5e7eb;
+    --accent:#2563eb; --soft:#eff6ff; --green:#16a34a; --amber:#d97706; --red:#dc2626; }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--ink); min-height:100vh; padding-bottom:80px; }
+  header { background:var(--panel); border-bottom:1px solid var(--line); padding:14px 18px;
+    display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:10; }
+  .logo { font-weight:700; font-size:15px; } .logo span { color:var(--accent); }
+  .hbtns { display:flex; gap:8px; }
+  .btn { padding:8px 14px; border-radius:8px; border:none; cursor:pointer; font-size:12.5px; font-weight:600; }
+  .btn-p { background:var(--accent); color:#fff; } .btn-g { background:#fff; border:1px solid var(--line); color:var(--ink); }
+  .btn-sm { padding:5px 10px; font-size:11.5px; }
+  .tabs { display:flex; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto;
+    position:sticky; top:55px; z-index:9; }
+  .tabs button { flex:1; min-width:82px; padding:12px 6px; border:none; background:none; font-size:12px;
+    color:var(--sub); border-bottom:2px solid transparent; cursor:pointer; font-weight:600; }
+  .tabs button.on { color:var(--accent); border-bottom-color:var(--accent); }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .screen { display:none; } .screen.on { display:block; }
+  h2 { font-size:16.5px; letter-spacing:-0.2px; margin-bottom:2px; }
+  .sub { font-size:12.5px; color:var(--sub); margin-bottom:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+  @media (max-width:560px){ .kpis { grid-template-columns:repeat(2,1fr); } }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .kpi .l { font-size:10.5px; color:var(--sub); text-transform:uppercase; letter-spacing:.6px; }
+  .kpi .v { font-size:20px; font-weight:700; margin-top:3px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .card h3 { font-size:13px; margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th { text-align:left; font-size:10px; color:var(--sub); text-transform:uppercase; letter-spacing:.6px;
+    padding:7px 8px; border-bottom:1px solid var(--line); }
+  td { padding:9px 8px; border-bottom:1px solid var(--line); } tr:last-child td { border-bottom:none; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:10px; font-weight:600; }
+  .pg { background:#dcfce7; color:#166534; } .pa { background:#fef3c7; color:#92400e; }
+  .pb { background:var(--soft); color:var(--accent); } .pr { background:#fee2e2; color:#991b1b; }
+  .pgray { background:#f3f4f6; color:#4b5563; }
+  .scanbox { border:2px dashed var(--accent); border-radius:12px; padding:18px; text-align:center;
+    color:var(--accent); font-size:13px; background:var(--soft); margin-bottom:12px; }
+  .frame-vis { height:88px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:10px; }
+  .frame-vis svg { width:150px; height:60px; }
+  .upc { font-family:"SF Mono",Menlo,monospace; font-size:11px; background:#f3f4f6; padding:2px 6px; border-radius:4px; }
+  .bar { font-family:"SF Mono",Menlo,monospace; letter-spacing:1px; font-size:13px; color:#111; }
+  .demoqr { width:92px; height:92px; background:#fff; position:relative; margin:6px auto; border:1px solid var(--line); }
+  .demoqr .m { display:grid; grid-template-columns:repeat(21,1fr); grid-template-rows:repeat(21,1fr);
+    width:92px; height:92px; }
+  .demoqr .m i { background:transparent; } .demoqr .m i.k { background:#111; }
+  .label { border:1px dashed var(--line); border-radius:10px; padding:12px; text-align:center; margin-top:10px; }
+  .tl { border-left:2px solid var(--line); margin-left:6px; padding-left:14px; }
+  .tl .ev { position:relative; padding-bottom:12px; font-size:12px; }
+  .tl .ev::before { content:""; position:absolute; left:-19px; top:3px; width:8px; height:8px;
+    border-radius:50%; border:2px solid var(--accent); background:#fff; }
+  .tl .ev.done::before { background:var(--accent); }
+  .tl .t { font-weight:600; font-size:11.5px; } .tl .s { color:var(--sub); font-size:11px; }
+  .shop-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .prod { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .prod .img { height:90px; display:flex; align-items:center; justify-content:center; }
+  .prod .img svg { width:120px; height:50px; }
+  .prod .b { padding:10px; }
+  .prod .nm { font-size:12px; font-weight:600; line-height:1.25; }
+  .prod .pr { font-size:12px; color:var(--sub); margin:3px 0 6px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:9.5px; font-weight:700; }
+  .b-green { background:#dcfce7; color:#166534; } .b-gray { background:#f3f4f6; color:#9ca3af; text-decoration:line-through; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .toast { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:var(--ink);
+    color:#fff; padding:10px 18px; border-radius:10px; font-size:12.5px; opacity:0; transition:opacity .3s; z-index:50; }
+  .toast.show { opacity:.95; }
+  .progress { height:6px; background:var(--line); border-radius:99px; overflow:hidden; margin:8px 0; }
+  .progress i { display:block; height:100%; background:var(--accent); }
+  input[type=text] { padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; width:100%; }
+  .receipt { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px;
+    font-family:"SF Mono",Menlo,monospace; font-size:12px; line-height:1.7; }
+  .muted { color:var(--sub); font-size:11.5px; }
+  .fnav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+    display:flex; padding:6px; z-index:20; }
+  .fnav button { flex:1; border:none; background:none; padding:6px 2px; font-size:10px; color:var(--sub); cursor:pointer; }
+  .fnav button.on { color:var(--accent); }
+  .fnav .ic { display:block; font-size:17px; margin-bottom:2px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Lumière <span>CRM</span> <span class="muted" id="mode-badge"></span></div>
+  <div class="hbtns">
+    <button class="btn btn-g btn-sm" onclick="resetAll()">Reset demo</button>
+  </div>
+</header>
+<div class="tabs" id="tabs"></div>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<div class="fnav" id="fnav"></div>
+
+<script>
+/* ============ THE DATA MODEL (Phase 0 in code) ============ */
+const CATALOG = [
+  { id:"RB2140-901-47", brand:"Ray-Ban",  model:"RB2140 Original Wayfarer", color:"901 Black", size:47, upc:"0805289214401", cost:68,  price:149, hue:20,  sat:8,  lig:15 },
+  { id:"RB2140-954-50", brand:"Ray-Ban",  model:"RB2140 Original Wayfarer", color:"954 Tortoise", size:50, upc:"0805289214495", cost:70,  price:155, hue:28, sat:35, lig:35 },
+  { id:"RB5234-8078-52", brand:"Ray-Ban",  model:"RB5234 2000", color:"8078 Blue", size:52, upc:"0805289523440", cost:92,  price:189, hue:215, sat:45, lig:38 },
+  { id:"GG0061-807-58", brand:"Gucci",    model:"GG0061S", color:"807 Black", size:58, upc:"8892145006121", cost:185, price:395, hue:0,  sat:0,  lig:12 },
+  { id:"GG0435-2044-55", brand:"Gucci",    model:"GG0435S", color:"2044 Havana", size:55, upc:"8892145043597", cost:172, price:359, hue:28, sat:30, lig:30 },
+  { id:"PO3007-95-58",  brand:"Persol",   model:"PO3007S Cellor", color:"95/58 Brown", size:58, upc:"6646897300721", cost:120, price:259, hue:25, sat:38, lig:32 },
+  { id:"OO8046-4054-56", brand:"Oakley",  model:"OO8046 Convex", color:"4054 Matte", size:56, upc:"8859448046404", cost:105, price:219, hue:200, sat:6,  lig:40 },
+  { id:"VE142-04P4-54",  brand:"Versace", model:"VE142", color:"04P4 Dark Havana", size:54, upc:"8053672642142", cost:150, price:315, hue:30, sat:34, lig:28 },
+  { id:"TF1352-FMV-80",  brand:"Tom Ford", model:"FT5236 Keeler", color:"FMV Black", size:"80-14", upc:"6646898523698", cost:210, price:449, hue:0, sat:0, lig:10 },
+  { id:"PR63GV-2AU-52",  brand:"Prada",   model:"PR 63GV", color:"2AU Black", size:52, upc:"8053672634501", cost:178, price:369, hue:0, sat:0, lig:14 },
+  { id:"CA2080-288-52",  brand:"Carrera", model:"CA2080", color:"288 Blue-Grey", size:52, upc:"8053672208021", cost:88,  price:179, hue:210, sat:22, lig:42 },
+];
+const SHELF = { 1:"Wall A · Shelf 2", 2:"Wall A · Shelf 4", 3:"Wall B · Shelf 1", 4:"Island 2 · Row 1", 5:"Wall C · Shelf 3" };
+const ACTOR = "MK";
+const LSK = "lum_demo_v3";
+
+/* ============ STATE ============ */
+let S = null;
+function freshState(){
+  return { units: [], nextSerial: 1, count: null, log: [] };
+}
+function save(){ localStorage.setItem(LSK, JSON.stringify(S)); }
+function load(){
+  try { S = JSON.parse(localStorage.getItem(LSK)); } catch(e){ S = null; }
+  if (!S || !S.units) S = freshState();
+}
+function now(){ return new Date().toISOString().slice(0,16).replace("T"," "); }
+function addEvent(u, status, note){
+  u.events.push({ t: now(), status, actor: ACTOR, note: note || "" });
+  u.status = status;
+}
+function findProduct(upc){ return CATALOG.find(p => p.upc === upc) || null; }
+function productById(id){ return CATALOG.find(p => p.id === id); }
+function unitsOf(id){ return S.units.filter(u => u.productId === id); }
+function floorOf(id){ return unitsOf(id).filter(u => u.status === "FLOOR").length; }
+function serialGen(n){ return "LUM-" + String(n).padStart(4,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase(); }
+
+/* ============ THE COUNT SIMULATION ============ */
+function startCount(){
+  S = freshState();
+  S.count = { queue: [], done: 0, quarantine: [] };
+  // 24 physical frames arrive in boxes — the shop's stock
+  const plan = [
+    ["RB2140-901-47", 4], ["RB2140-954-50", 3], ["RB5234-8078-52", 2], ["GG0061-807-58", 2],
+    ["GG0435-2044-55", 1], ["PO3007-95-58", 3], ["OO8046-4054-56", 2], ["VE142-04P4-54", 1],
+    ["TF1352-FMV-80", 1], ["PR63GV-2AU-52", 1], ["CA2080-288-52", 2], ["UNKNOWN", 2]
+  ];
+  let box = 1;
+  plan.forEach(([pid, n]) => {
+    for (let i = 0; i < n; i++) S.count.queue.push({ productId: pid, box: "Box " + (1 + (box++ % 3)) });
+  });
+  // shuffle
+  S.count.queue.sort(() => Math.random() - 0.5);
+  save();
+  show("count");
+}
+function currentFrame(){ return S.count && S.count.queue[S.count.done]; }
+
+/* scan simulation: camera picks the UPC of the frame in hand */
+function simulateScan(){
+  const f = currentFrame(); if (!f) return;
+  const upc = f.productId === "UNKNOWN" ? "0000000000000" : productById(f.productId).upc;
+  processScan(upc, f);
+}
+function processScan(upc, frame){
+  const p = findProduct(upc);
+  if (!p) {
+    S.count.quarantine.push({ upc, box: frame.box });
+    toast("No catalog match — to quarantine");
+  } else {
+    const u = { serial: serialGen(S.nextSerial++), productId: p.id, status: "FLOOR",
+      location: Object.values(SHELF)[S.units.length % 5], events: [] };
+    addEvent(u, "RECEIVED", "Scan in " + frame.box);
+    addEvent(u, "LABELED", "QR label printed & applied · QC pass");
+    addEvent(u, "FLOOR", "Shelved at " + u.location);
+    S.units.push(u);
+    toast(p.brand + " " + p.model + " — counted, labeled, shelved");
+  }
+  S.count.done++;
+  save();
+  render();
+}
+
+/* ============ POS ============ */
+function sell(serial){
+  const u = S.units.find(x => x.serial === serial);
+  if (!u || u.status !== "FLOOR") return;
+  addEvent(u, "SOLD", "Checkout · card payment · receipt printed");
+  save();
+  receiptView(u);
+}
+function receiptView(u){
+  const p = productById(u.productId);
+  setMain(`
+    <h2>Receipt</h2><div class="sub">Sold from ${u.location} · serial ${u.serial}</div>
+    <div class="receipt">
+      <div style="text-align:center;font-weight:700">LUMIÈRE OPTIK</div>
+      <div style="text-align:center" class="muted">Neue Straße 12 · demo</div>
+      <hr style="border:none;border-top:1px dashed #ccc;margin:8px 0"/>
+      <div>${p.brand} ${p.model}</div>
+      <div class="muted">${p.color} · size ${p.size}</div>
+      <div class="muted">Serial ${u.serial}</div>
+      <hr style="border:none;border-top:1px dashed #ccc;margin:8px 0"/>
+      <div style="display:flex;justify-content:space-between"><span>Price</span><span>€ ${p.price.toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between"><span>Loyalty −10%</span><span>−€ ${(p.price*0.1).toFixed(2)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span>TOTAL</span><span>€ ${(p.price*0.9).toFixed(2)}</span></div>
+      <hr style="border:none;border-top:1px dashed #ccc;margin:8px 0"/>
+      <div class="muted">Warranty registered to serial ${u.serial}<br/>Stock −1 · webshop updates in 5 min</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-p" onclick="show('pos')">Back to POS</button>
+      <button class="btn btn-g" onclick="show('website')">Watch the webshop update →</button>
+    </div>`);
+}
+
+/* ============ QR-STYLE DEMO LABEL (deterministic matrix, not a real encoder) ============ */
+function qrMatrix(serial){
+  const m = [];
+  let h = 0;
+  for (let i = 0; i < serial.length; i++) h = (h * 31 + serial.charCodeAt(i)) >>> 0;
+  const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 16) / 65536; };
+  for (let y = 0; y < 21; y++) {
+    const row = [];
+    for (let x = 0; x < 21; x++) {
+      const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+      if (finder) {
+        const lx = x > 13 ? x - 14 : x, ly = y > 13 ? y - 14 : y;
+        const ring = Math.max(Math.abs(lx - 3), Math.abs(ly - 3));
+        row.push(ring === 3 || ring <= 1 ? "k" : "");
+      } else row.push(rnd() > 0.5 ? "k" : "");
+    }
+    m.push(row);
+  }
+  return m;
+}
+function qrHTML(serial){
+  const m = qrMatrix(serial);
+  return `<div class="demoqr"><div class="m">${m.map(r => r.map(c => `<i class="${c}"></i>`).join("")).join("")}</div></div>
+  <div style="font-family:SF Mono,Menlo,monospace;font-size:10px">${serial}</div>`;
+}
+function frameSVG(p, w){
+  return `<svg viewBox="0 0 160 60"><g fill="hsl(${p.hue},${p.sat}%,${p.lig}%)" stroke="hsl(${p.hue},${p.sat}%,${Math.max(6,p.lig-8)}%)">
+    <rect x="8" y="12" width="46" height="34" rx="14" fill="hsl(${p.hue},${p.sat}%,${Math.min(88,p.lig+55)}%)" opacity=".9"/>
+    <rect x="106" y="12" width="46" height="34" rx="14" fill="hsl(${p.hue},${p.sat}%,${Math.min(88,p.lig+55)}%)" opacity=".9"/>
+    <rect x="50" y="20" width="60" height="7" rx="3"/><rect x="50" y="20" width="60" height="7" rx="3"/>
+    <rect x="14" y="42" width="34" height="5" rx="2"/><rect x="112" y="42" width="34" height="5" rx="2"/></g></svg>`;
+}
+
+/* ============ SCREENS ============ */
+const SCREENS = [
+  { id:"dashboard", label:"Dashboard", icon:"◧" },
+  { id:"count",     label:"Count",     icon:"⌗" },
+  { id:"inventory", label:"Inventory", icon:"▤" },
+  { id:"trace",     label:"Trace",     icon:"◉" },
+  { id:"pos",       label:"POS",       icon:"→" },
+  { id:"website",   label:"Website",   icon:"◇" },
+];
+let current = "dashboard";
+function show(id){ current = id; render(); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+function setMain(html){ document.getElementById("main").innerHTML = html; window.scrollTo(0,0); }
+
+function render(){
+  document.getElementById("tabs").innerHTML = SCREENS.map(s =>
+    `<button class="${s.id===current?'on':''}" onclick="show('${s.id}')">${s.label}</button>`).join("");
+  document.getElementById("fnav").innerHTML = SCREENS.slice(0,4).map(s =>
+    `<button class="${s.id===current?'on':''}" onclick="show('${s.id}')"><span class="ic">${s.icon}</span>${s.label}</button>`).join("");
+  document.getElementById("mode-badge").textContent = S.count && S.count.done < S.count.queue.length ? "· count " + S.count.done + "/" + S.count.queue.length : "";
+  ({ dashboard: renderDash, count: renderCount, inventory: renderInv, trace: renderTrace,
+     pos: renderPos, website: renderShop }[current])();
+}
+
+function renderDash(){
+  const total = S.units.length;
+  const floor = S.units.filter(u => u.status === "FLOOR").length;
+  const sold = S.units.filter(u => u.status === "SOLD").length;
+  const repair = S.units.filter(u => u.status === "REPAIR").length;
+  const models = new Set(S.units.map(u => u.productId)).size;
+  const dead = S.units.filter(u => u.status === "FLOOR" && u.events.length && u.events[0].t < "2026-12").length;
+  setMain(`
+    <h2>Dashboard</h2><div class="sub">${total ? "Live from the counted stock — everything you see came from the count." : "Start the count simulation to fill the shop."}</div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Units in stock</div><div class="v">${total}</div></div>
+      <div class="kpi"><div class="l">On floor</div><div class="v">${floor}</div></div>
+      <div class="kpi"><div class="l">Sold</div><div class="v">${sold}</div></div>
+      <div class="kpi"><div class="l">Models</div><div class="v">${models}</div></div>
+    </div>
+    ${ total ? "" : `<div class="card"><h3>First: the inventory count</h3>
+      <p class="sub" style="margin-bottom:10px">Simulate the real flow: scan a frame's manufacturer barcode → the catalog auto-fills brand, model, color, size and price → a QR label is issued → the frame goes to its shelf. Quarantine included.</p>
+      <button class="btn btn-p" onclick="startCount()">Start count simulation (24 frames in boxes)</button></div>` }
+    ${ total ? `<div class="card"><h3>The parity demo</h3><p class="sub" style="margin-bottom:10px">Sell a frame in POS, then open Website: the storefront updates from the same data. That is the one-database promise, live.</p>
+      <div class="row"><button class="btn btn-p" onclick="show('pos')">Go to POS</button><button class="btn btn-g" onclick="show('website')">Open storefront</button></div></div>
+      ${ repair ? `<div class="card"><h3>Repair bench</h3><p class="sub">${repair} unit(s) at the bench — auto-flagged after 72h.</p></div>` : ""}` : ""}`);
+}
+
+function renderCount(){
+  if (!S.count) { setMain(`<h2>Count</h2><div class="sub">No count running.</div>
+    <button class="btn btn-p" onclick="startCount()">Start count simulation</button>`); return; }
+  const f = currentFrame();
+  const pct = Math.round(S.count.done / S.count.queue.length * 100);
+  if (!f) {
+    setMain(`<h2>Count complete</h2><div class="sub">${S.units.length} units counted · ${S.count.quarantine.length} in quarantine</div>
+      <div class="progress"><i style="width:100%"></i></div>
+      <div class="card"><h3>Result</h3>
+        <p class="sub">Every unit has: catalog data, serial + QR label, shelf location, and a started trace timeline. This dataset is the webshop's catalog — nothing will be re-typed.</p></div>
+      <div class="row"><button class="btn btn-p" onclick="show('inventory')">See the stock</button>
+      <button class="btn btn-g" onclick="show('dashboard')">Dashboard</button></div>`);
+    return;
+  }
+  const p = f.productId === "UNKNOWN" ? null : productById(f.productId);
+  setMain(`
+    <h2>Count — in progress</h2>
+    <div class="sub">${S.count.done} of ${S.count.queue.length} frames · from ${f.box}</div>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <div class="scanbox">📷 Point the camera at the frame's manufacturer barcode<br/>
+      <span class="muted">(simulation: the camera reads it for you)</span></div>
+    <div class="card">
+      ${ p ? `<div class="frame-vis">${frameSVG(p)}</div>
+        <table>
+          <tr><td>Brand</td><td><b>${p.brand}</b></td></tr>
+          <tr><td>Model</td><td>${p.model}</td></tr>
+          <tr><td>Color / Size</td><td>${p.color} · ${p.size}</td></tr>
+          <tr><td>Cost / Price</td><td>€ ${p.cost} → € ${p.price}</td></tr>
+          <tr><td>UPC</td><td><span class="upc">${p.upc}</span></td></tr>
+          <tr><td>Match</td><td><span class="pill pg">CATALOG ✓ (Frames Data)</span></td></tr>
+        </table>` : `<p class="sub">This frame's barcode isn't in the catalog (old stock / house brand). It goes to quarantine and gets entered at day's end — never guessed mid-count.</p>` }
+    </div>
+    <div class="row">
+      <button class="btn btn-p" onclick="simulateScan()">${ p ? "Scan ✓ — confirm & print label" : "Scan → quarantine" }</button>
+      <input type="text" id="manual-upc" placeholder="…or type a UPC" style="width:170px">
+      <button class="btn btn-g" onclick="manualScan()">Go</button>
+    </div>`);
+}
+function manualScan(){
+  const v = document.getElementById("manual-upc").value.trim();
+  const f = currentFrame(); if (!f || !v) return;
+  processScan(v, f);
+}
+
+function renderInv(){
+  if (!S.units.length) { setMain(`<h2>Inventory</h2><div class="sub">Empty — run the count first.</div>
+    <button class="btn btn-p" onclick="startCount()">Start count simulation</button>`); return; }
+  const rows = CATALOG.map(p => {
+    const us = unitsOf(p.id);
+    if (!us.length) return "";
+    const floor = us.filter(u => u.status === "FLOOR").length;
+    const pill = floor === 0 ? `<span class="pill pgray">SOLD OUT</span>` : floor <= 1 ? `<span class="pill pa">REORDER</span>` : `<span class="pill pg">FLOOR</span>`;
+    const loc = us.find(u => u.status === "FLOOR");
+    return `<tr><td>${us.length}× ${p.brand}<br/><span class="muted">${p.model} ${p.color}</span></td>
+      <td>${pill}</td><td class="muted">${loc ? loc.location : "—"}</td>
+      <td><button class="btn btn-g btn-sm" onclick="showTrace('${us[0].serial}')">${us[0].serial}</button></td></tr>`;
+  }).join("");
+  setMain(`<h2>Inventory</h2><div class="sub">${S.units.length} serialized units · live status · live locations</div>
+    <div class="card"><table><tr><th>Item</th><th>Status</th><th>Location</th><th>Trace</th></tr>${rows}</table></div>`);
+}
+
+let traceSerial = null;
+function showTrace(serial){ traceSerial = serial; show("trace"); }
+function renderTrace(){
+  if (!traceSerial || !S.units.length) { setMain(`<h2>Item Trace</h2><div class="sub">Pick a serial in Inventory.</div>`); return; }
+  const u = S.units.find(x => x.serial === traceSerial);
+  if (!u) { setMain(`<h2>Item Trace</h2><div class="sub">Serial not found.</div>`); return; }
+  const p = productById(u.productId);
+  setMain(`
+    <h2>${p.brand} ${p.model}</h2><div class="sub">Unit ${u.serial} · from first scan to ${u.status}</div>
+    <div class="card"><div class="frame-vis">${frameSVG(p)}</div>
+      <table>
+        <tr><td>SKU</td><td><span class="upc">${p.id}</span></td></tr>
+        <tr><td>Cost / Price</td><td>€ ${p.cost} → € ${p.price}</td></tr>
+        <tr><td>Status</td><td><span class="pill ${u.status==='SOLD'?'pr':'pg'}">${u.status}</span> · ${u.location}</td></tr>
+      </table></div>
+    <div class="card"><h3>Label</h3>${qrHTML(u.serial)}
+      <div class="muted" style="margin-top:4px">Demo matrix — the real build prints a scannable QR</div></div>
+    <div class="card"><h3>Trace timeline</h3><div class="tl">
+      ${u.events.map((e,i) => `<div class="ev ${i < u.events.length-1 ? 'done' : ''}"><div class="t">${e.status} — ${e.t}</div><div class="s">${e.actor} · ${e.note}</div></div>`).join("")}
+    </div></div>`);
+}
+
+function renderPos(){
+  const floor = S.units.filter(u => u.status === "FLOOR");
+  if (!floor.length) { setMain(`<h2>POS</h2><div class="sub">No sellable stock — run the count first.</div>
+    <button class="btn btn-p" onclick="startCount()">Start count simulation</button>`); return; }
+  const rows = floor.map(u => {
+    const p = productById(u.productId);
+    return `<tr><td>${p.brand} ${p.model}<br/><span class="muted">${u.serial}</span></td>
+      <td>€ ${p.price.toFixed(2)}</td>
+      <td><button class="btn btn-p btn-sm" onclick="sell('${u.serial}')">Scan & sell</button></td></tr>`;
+  }).join("");
+  setMain(`<h2>POS</h2><div class="sub">One scan per sale — stock, receipt and the webshop follow automatically.</div>
+    <div class="card"><table><tr><th>Frame (scan QR)</th><th>Price</th><th></th></tr>${rows}</table></div>`);
+}
+
+function renderShop(){
+  const cards = CATALOG.map(p => {
+    const us = unitsOf(p.id);
+    if (!us.length) return "";
+    const n = us.filter(u => u.status === "FLOOR").length;
+    return `<div class="prod"><div class="img">${frameSVG(p)}</div><div class="b">
+      <div class="nm">${p.brand}<br/>${p.model}</div>
+      <div class="pr">${p.color} · € ${p.price}</div>
+      <span class="badge ${n ? 'b-green' : 'b-gray'}">${n ? "In stock · ships/click&collect" : "Sold out"}</span>
+    </div></div>`;
+  }).join("");
+  setMain(`<h2>Lumière — the webshop</h2>
+    <div class="sub">Same database as the shop: product data and live availability come straight from the counted stock. Sell in POS and refresh this page.</div>
+    <div class="shop-grid">${cards || '<p class="sub">No products — run the count first.</p>'}</div>`);
+}
+
+function resetAll(){ S = freshState(); traceSerial = null; save(); render(); toast("Demo reset"); }
+
+/* boot */
+load();
+render();
+</script>
+</body>
+</html>
