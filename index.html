@@ -10,132 +10,50 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { background: #121316; }
   body {
-    min-height: 100vh;
-    background: #121316;
-    color: #e8e6e3;
+    min-height: 100vh; background: #121316; color: #e8e6e3;
     font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     padding: max(30px, env(safe-area-inset-top)) 22px 70px;
-    -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent; overflow-x: hidden;
   }
   .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
-
-  /* THE WATERMARK: the boundary b, opaque, behind everything.
-     The one standard across the net. Depth, not size. */
   .watermark {
-    position: fixed;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(92vw, 640px);
-    height: auto;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.9;
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 640px); height: auto; z-index: 0;
+    pointer-events: none; opacity: 0.9;
   }
-
-  /* hero: small mark, quiet label */
-  .hero {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 34px 0 26px;
-  }
-  .hero .dm {
-    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10px;
-    letter-spacing: 4px;
-    color: #4c4f57;
-    margin-top: 16px;
-  }
-
-  /* sections, seamless: no hard breaks, one flow */
-  .seclab {
-    margin: 72px 0 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-  .seclab .dm {
-    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: #4c4f57;
-  }
+  .hero { display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 34px 0 26px; }
+  .seclab { margin: 72px 0 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .seclab .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px; letter-spacing: 3px; color: #4c4f57; }
   .seclab h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
   .seclab .rule { flex: 1; height: 1px; background: #2a2c31; margin: 0 16px; align-self: center; }
-
-  /* portfolio cards: picture first, details under */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 18px;
-  }
-  .card {
-    position: relative;
-    background: #16181c;
-    border: 1px solid #2a2c31;
-    border-radius: 14px;
-    overflow: hidden;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card { position: relative; background: #16181c; border: 1px solid #2a2c31;
+    border-radius: 14px; overflow: hidden; }
   a.card { display: block; text-decoration: none; color: inherit;
     transition: border-color 0.2s, background 0.2s, transform 0.15s; }
-  a.card:hover, a.card:active {
-    border-color: #4c4f57; background: #191b20; transform: translateY(-2px);
-  }
-  .thumb {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    background: #1a1c20;
-    border-bottom: 1px solid #2a2c31;
-  }
+  a.card:hover, a.card:active { border-color: #4c4f57; background: #191b20; transform: translateY(-2px); }
+  .thumb { display: block; width: 100%; aspect-ratio: 16 / 10; background: #1a1c20;
+    border-bottom: 1px solid #2a2c31; }
   .thumb svg { width: 100%; height: 100%; display: block; }
   .body { padding: 15px 16px 14px; }
-  .card .dm {
-    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-    font-size: 9px;
-    letter-spacing: 2.5px;
-    color: #4c4f57;
-    margin-bottom: 8px;
-  }
+  .card .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 2.5px; color: #4c4f57; margin-bottom: 8px; }
   .card h3 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.1px; }
-  .card p {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: #a9a7a4;
-    font-weight: 300;
-  }
-  .card .stat {
-    margin-top: 12px;
-    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    color: #4c4f57;
-  }
+  .card p { margin-top: 6px; font-size: 12px; line-height: 1.5; color: #a9a7a4; font-weight: 300; }
+  .card .stat { margin-top: 12px; font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9px; letter-spacing: 1.5px; color: #4c4f57; }
   .card.soon { opacity: 0.62; }
-
-  footer {
-    margin-top: 64px;
-    padding-top: 20px;
-    border-top: 1px solid #2a2c31;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  footer .dm {
-    font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-    font-size: 9.5px;
-    letter-spacing: 2px;
-    color: #4c4f57;
-  }
+  .quiet { max-width: 420px; margin: 20px auto 0; font-size: 13px; line-height: 1.6;
+    color: #a9a7a4; font-weight: 300; text-align: center; }
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid #2a2c31;
+    display: flex; justify-content: space-between; align-items: center; }
+  footer .dm { font-family: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px; letter-spacing: 2px; color: #4c4f57; }
 </style>
 </head>
 <body>
-
-<!-- THE BOUNDARY b: the one standard, felt right, crisp left, the orange
-     hairline. Opaque in the background: depth, not size. -->
 <svg class="watermark" xmlns="http://www.w3.org/2000/svg"
      viewBox="0 0 340 300" role="presentation" aria-hidden="true">
   <defs>
@@ -157,11 +75,8 @@
   </g>
   <line x1="170" y1="18" x2="170" y2="262" stroke="#22141a" stroke-width="1.5"/>
 </svg>
-
 <div class="wrap">
-
-  <div class="hero">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300"
+  <div class="hero"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300"
          width="84" height="74" role="img" aria-label="b">
       <defs>
         <clipPath id="hl"><rect x="0" y="0" width="170" height="300"/></clipPath>
@@ -181,14 +96,13 @@
               fill="#4c4f57">b</text>
       </g>
       <line x1="170" y1="18" x2="170" y2="262" stroke="#f0704d" stroke-width="1.5"/>
-    </svg>
-  </div>
-
+    </svg></div>
+  <div class="seclab"><span class="dm">00</span><h2>THE BOARDS</h2><span class="rule"></span></div>
+  <div class="grid"><a class="card" href="/urlhosting/build/"><div class="thumb"><svg viewBox="0 0 160 100"><rect x="18" y="24" width="34" height="26" rx="3" fill="none" stroke="#4c4f57"/><rect x="62" y="24" width="34" height="26" rx="3" fill="none" stroke="#4c4f57"/><rect x="106" y="24" width="34" height="26" rx="3" fill="none" stroke="#4c4f57"/><rect x="18" y="58" width="34" height="18" rx="3" fill="none" stroke="#2a2c31"/><rect x="62" y="58" width="34" height="18" rx="3" fill="none" stroke="#4c4f57"/><rect x="106" y="58" width="34" height="18" rx="3" fill="none" stroke="#2a2c31"/></svg></div><div class="body"><div class="dm">BUILD</div><h3>the build board</h3><p>Catalog and mockups of the ongoing builds. Confirm designs here as they land.</p><div class="stat">LIVE</div></div></a><a class="card soon" href="/urlhosting/music/"><div class="thumb"><svg viewBox="0 0 160 100"><polyline points="24,66 38,66 46,38 54,74 62,50 70,62 84,62 92,42 100,70 108,54 120,54 128,44 138,58" fill="none" stroke="#4c4f57" stroke-width="1.6"/><line x1="20" y1="82" x2="140" y2="82" stroke="#2a2c31"/><rect x="20" y="18" width="26" height="4" fill="#2a2c31"/><rect x="52" y="18" width="14" height="4" fill="#4c4f57"/></svg></div><div class="body"><div class="dm">MUSIC</div><h3>the music board</h3><p>Music and such. The sound lane.</p><div class="stat">OPENING</div></div></a><a class="card soon" href="/urlhosting/canvas/"><div class="thumb"><svg viewBox="0 0 160 100"><rect x="26" y="18" width="108" height="66" rx="3" fill="none" stroke="#4c4f57"/><line x1="26" y1="30" x2="134" y2="30" stroke="#2a2c31"/><circle cx="38" cy="24" r="2.5" fill="none" stroke="#4c4f57"/><path d="M40,74 Q60,34 80,58 T120,52" fill="none" stroke="#4c4f57" stroke-width="1.6"/></svg></div><div class="body"><div class="dm">CANVAS</div><h3>the canvas board</h3><p>The canvas. Free-form surface, whatever the work needs.</p><div class="stat">OPENING</div></div></a><a class="card soon" href="/urlhosting/welcome/"><div class="thumb"><svg viewBox="0 0 160 100"><text x="80" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="72" font-weight="bold" fill="#2a2c31">b</text><line x1="80" y1="20" x2="80" y2="84" stroke="#4c4f57" stroke-width="1"/><text x="80" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="72" font-weight="bold" fill="none" stroke="#4c4f57" stroke-width="0" opacity="0"> </text><text x="62" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="72" font-weight="bold" fill="#4c4f57" clip-path="url(none)"> </text><path d="M52,32 V78 Q52,84 58,84 H70 Q78,84 78,76 V32" fill="none" stroke="#4c4f57" stroke-width="3" stroke-linecap="round"/><line x1="86" y1="52" x2="104" y2="52" stroke="#4c4f57" stroke-width="2" stroke-linecap="round"/></svg></div><div class="body"><div class="dm">WELCOME</div><h3>the welcome board</h3><p>Proposals and the portfolio cover for the brand.</p><div class="stat">OPENING</div></div></a></div>
   <footer>
     <span class="dm">b</span>
-    <span class="dm">ONE BOARD &middot; ALWAYS CURRENT</span>
+    <span class="dm">THE BOARDS &middot; ALWAYS CURRENT</span>
   </footer>
-
 </div>
 </body>
 </html>
