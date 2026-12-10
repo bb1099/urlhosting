@@ -1,13 +1,7 @@
 /* Lumen shared UI helpers */
 function frameSVG(shape, color, size) {
   const s = size || 120;
-  let c = color || '#1a1a1a';
-  // on dark backgrounds: lift very dark frame colors to bone
-  const m = /^#([0-9a-f]{6})$/i.exec(c);
-  if (m) {
-    const r = parseInt(m[1].slice(0,2),16), g = parseInt(m[1].slice(2,4),16), b = parseInt(m[1].slice(4,6),16);
-    if (0.2126*r + 0.7152*g + 0.0722*b < 110) c = '#d6d6d2';
-  }
+  const c = color || '#1a1a1a';
   let lens = '';
   if (shape === 'round') lens = '<circle cx="30" cy="26" r="16"/><circle cx="74" cy="26" r="16"/>';
   else if (shape === 'rect') lens = '<rect x="14" y="12" width="32" height="28" rx="5"/><rect x="58" y="12" width="32" height="28" rx="5"/>';
