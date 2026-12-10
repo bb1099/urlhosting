@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#282a2e" />
 <title>Lumen — Count · Inventario</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
 </head>
 <body class="dark">
 <div class="wrap">
@@ -18,7 +20,10 @@
   <div class="sub">UPC del produttore (demo: digita la UPC) → scheda prodotto → conferma → l'unità nasce con seriale QR. Se la UPC fa parte di una consegna attesa, il collegamento avviene da solo.</div>
 
   <div class="card">
-    <input id="scan" class="scanfield" placeholder="Scansiona o digita la UPC…" autocomplete="off" inputmode="numeric" />
+    <div style="display:flex;gap:8px">
+      <input id="scan" class="scanfield" placeholder="Scansiona o digita la UPC…" autocomplete="off" inputmode="numeric" style="flex:1" />
+      <button class="btn" style="white-space:nowrap" id="cam-btn">📷 Fotocamera</button>
+    </div>
     <div id="scan-msg"></div>
   </div>
 
@@ -56,6 +61,7 @@
 
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
+<script src="/urlhosting/lumen/scan.js"></script>
 <script>
   let current = null, currentDelivery = null;
 
@@ -70,6 +76,11 @@
       : '<div class="sub" style="margin:0">— ancora nessuna scansione —</div>';
     document.getElementById('upclist').textContent = Object.values(Lumen.stockByVariant()).map(s => s.variant.upc + ' — ' + s.product.brand + ' ' + s.product.model + ' ' + s.variantKey).join('   ·   ');
   }
+
+  document.getElementById('cam-btn').addEventListener('click', async () => {
+    const code = await LumenScan.openCamera();
+    if (code) { document.getElementById('scan').value = code; document.getElementById('scan').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); }
+  });
 
   document.getElementById('scan').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
@@ -108,6 +119,9 @@
   });
 
   kpis();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
 </script>
 </body>
 </html>

@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#282a2e" />
 <title>Ottica Lumen — Gestione</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
 </head>
 <body class="dark">
 <div class="wrap">
@@ -43,8 +45,22 @@
     <h2>Piattaforme</h2>
     <a class="door" href="/urlhosting/lumen/back/pos/"><b>POS — cassa</b><span class="d">Scansiona il QR → carrello → scontrino. Per il banco, con scelta del cliente dall'anagrafica.</span><span class="meta">venditore</span></a>
     <a class="door" href="/urlhosting/lumen/back/crm/"><b>CRM — magazzino &amp; clienti</b><span class="d">Unità con stato e posizione, tracciabilità completa, anagrafica clienti, riparazioni.</span><span class="meta">titolare</span></a>
+    <a class="door" href="/urlhosting/lumen/back/labels/"><b>Etichette — stampa QR</b><span class="d">Seleziona le unità e stampa le etichette QR da applicare sulle montature.</span><span class="meta">etichettatura</span></a>
     <a class="door" href="/urlhosting/lumen/back/count/"><b>Count — inventario &amp; ricezione</b><span class="d">UPC del produttore → dati prodotto → unità con QR. Riconosce le consegne attese.</span><span class="meta">merce in arrivo</span></a>
     <a class="door" href="/urlhosting/lumen/site/"><b>Sito — pubblico</b><span class="d">La pagina dei clienti: collezione dalla stessa base dati, stock vivo, prenotazioni e richieste.</span><span class="meta">vista esterna</span></a>
+  </div>
+
+  <div class="card">
+    <h2>Backup &amp; catalogo</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="backup()">Esporta backup (JSON)</button>
+      <label class="btn" style="cursor:pointer">Importa backup<input type="file" id="restore" accept=".json" style="display:none"></label>
+      <button class="btn btn-ghost" onclick="if(confirm('Azzerare TUTTO?')){Lumen.reset();location.reload();}">Azzera sistema</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <textarea id="cat-json" placeholder="Import catalogo: incolla un array JSON di prodotti [{brand, model, name, retail, wholesale, variants:[{color, size, upc}]}]" style="flex:1;min-width:240px;font-family:var(--mono);font-size:12px;padding:12px"></textarea>
+      <button class="btn" style="align-self:flex-start" onclick="importCatalog()">Importa catalogo</button>
+    </div>
   </div>
 
   <div class="card">
@@ -123,8 +139,32 @@
     render();
   };
   window.arrange = function (sid, pid) { Lumen.arrangeSourcing(sid, pid); render(); };
+  window.backup = function () {
+    const blob = new Blob([Lumen.exportJSON()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'lumen-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+  };
+  document.getElementById('restore').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { const r = Lumen.importJSON(rd.result); alert(r.ok ? 'Backup ripristinato.' : 'File non valido.'); render(); };
+    rd.readAsText(f);
+  });
+  window.importCatalog = function () {
+    let list;
+    try { list = JSON.parse(document.getElementById('cat-json').value); } catch (err) { alert('JSON non valido.'); return; }
+    const r = Lumen.addProducts(list);
+    alert(r.added + ' prodotti aggiunti.');
+    document.getElementById('cat-json').value = '';
+    render();
+  };
 
   render();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
 </script>
 </body>
 </html>

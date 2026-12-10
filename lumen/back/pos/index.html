@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#282a2e" />
 <title>Lumen — POS · Cassa</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
 </head>
 <body class="dark">
 <div class="wrap">
@@ -17,7 +19,10 @@
   <h1>Cassa</h1>
   <div class="sub">Scansiona il QR (demo: digita il seriale) — la montatura entra nel carrello. Il cliente viene registrato nell'anagrafica.</div>
 
-  <input id="scan" class="scanfield" placeholder="Scansiona / digita il seriale… LUM-0001-…" autofocus />
+  <div style="display:flex;gap:8px">
+    <input id="scan" class="scanfield" placeholder="Scansiona / digita il seriale… LUM-0001-…" autofocus style="flex:1" />
+    <button class="btn" style="white-space:nowrap" id="cam-btn">📷 Fotocamera</button>
+  </div>
   <div id="scan-msg"></div>
 
   <div class="card">
@@ -34,6 +39,7 @@
 
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
+<script src="/urlhosting/lumen/scan.js"></script>
 <script>
   let cart = [];
 
@@ -56,6 +62,11 @@
       Lumen.customers().map(c2 => '<option value="' + esc(c2.name) + '">').join('');
   }
   window.rm = function (i) { cart.splice(i, 1); renderCart(); };
+
+  document.getElementById('cam-btn').addEventListener('click', async () => {
+    const code = await LumenScan.openCamera();
+    if (code) { document.getElementById('scan').value = code; document.getElementById('scan').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); }
+  });
 
   document.getElementById('scan').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
@@ -84,12 +95,29 @@
       '<table>' + r.receipt.items.map(it => '<tr><td><span class="tag">' + it.serial + '</span> ' + esc(it.name) + ' · ' + esc(it.variant) +
       '</td><td style="text-align:right">' + eur(it.price) + '</td></tr>').join('') + '</table>' +
       '<div class="total">Totale<b>' + eur(r.receipt.total) + '</b></div>' +
-      '<div class="sub" style="margin-top:8px">Cliente: ' + esc(r.receipt.customer) + '</div></div>';
+      '<div class="sub" style="margin-top:8px">Cliente: ' + esc(r.receipt.customer) + '</div>' +
+      '<button class="btn" style="margin-top:12px" onclick="printReceipt(' + JSON.stringify(JSON.stringify(r.receipt)) + ')">Stampa ricevuta</button></div>';
     cart = [];
     renderCart();
   });
 
+  window.printReceipt = function (rc) {
+    const r = JSON.parse(rc);
+    const w = window.open('', '_blank');
+    w.document.write('<html><head><title>Ricevuta ' + r.id + '</title><style>body{font-family:Helvetica,Arial,sans-serif;color:#111;max-width:380px;margin:24px auto;padding:0 16px}h1{font-size:15px;letter-spacing:.2em;text-transform:uppercase;margin:0}small{color:#777}table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}td{padding:5px 0;border-bottom:1px solid #ddd}.t{text-align:right}.tot{font-size:15px;font-weight:700;border-top:2px solid #111;border-bottom:none}.note{font-size:10px;color:#999;margin-top:18px;line-height:1.5}</style></head><body>' +
+      '<h1>Ottica Lumen</h1><small>Via Pretoria 84, Potenza · P.IVA (demo)</small>' +
+      '<hr/><table><tr><td>Ricevuta</td><td class="t">' + r.id + '</td></tr><tr><td>Data</td><td class="t">' + r.at.slice(0,19).replace('T',' ') + '</td></tr><tr><td>Cliente</td><td class="t">' + esc(r.customer) + '</td></tr></table>' +
+      '<table>' + r.items.map(it => '<tr><td>' + esc(it.name) + ' ' + esc(it.variant) + '<br/><small>' + it.serial + '</small></td><td class="t">' + eur(it.price) + '</td></tr>').join('') +
+      '<tr class="tot"><td>Totale</td><td class="t">' + eur(r.total) + '</td></tr></table>' +
+      '<div class="note">Documento non fiscale — dimostrativo. Grazie e buona visione!</div>' +
+      '<script>window.onload=function(){window.print()}<\/script></body></html>');
+    w.document.close();
+  };
+
   renderCart();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
 </script>
 </body>
 </html>

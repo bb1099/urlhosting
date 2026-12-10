@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#282a2e" />
 <title>Ottica Lumen — Potenza</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
 </head>
 <body class="dark modest">
 <div class="wrap">
@@ -38,5 +40,8 @@
     <div class="sub" style="margin:0">I dati vivono nel browser (localStorage) — solo questo browser, questo dispositivo. Catalogo e rete di partner sono dati dimostrativi; in produzione Frames Data alimenta la corrispondenza UPC→prodotto e un database reale sostituisce il localStorage, senza cambiare i flussi.</div>
   </div>
 </div>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
+</script>
 </body>
 </html>

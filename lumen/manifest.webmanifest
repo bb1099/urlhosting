@@ -1,0 +1,13 @@
+{
+  "name": "Ottica Lumen — Potenza",
+  "short_name": "Lumen",
+  "description": "Sistema gestionale, cassa e sito per ottica — inventario, clienti, Click & Collect.",
+  "start_url": "/urlhosting/lumen/back/",
+  "scope": "/urlhosting/lumen/",
+  "display": "standalone",
+  "background_color": "#282a2e",
+  "theme_color": "#282a2e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

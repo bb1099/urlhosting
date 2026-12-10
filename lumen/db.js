@@ -77,6 +77,18 @@
   const api = {
     STATUSES, load, save,
     products() { return load().products; },
+    addProducts(list) {  // catalog import: [{brand, model, name, upcPrefix, wholesale, retail, shapes:{lens,color}, variants:[{color,size,upc}]}]
+      const db = load();
+      let added = 0;
+      (list || []).forEach(p => {
+        if (!p.brand || !p.model || !p.variants || !p.variants.length) return;
+        if (db.products.some(x => x.brand === p.brand && x.model === p.model)) return;
+        if (!p.shapes || !p.shapes.lens) p.shapes = { lens: 'round', color: '#1a1a1a' };
+        db.products.push(p); added++;
+      });
+      save(db);
+      return { ok: true, added };
+    },
     units() { return load().units; },
     orders() { return load().orders; },
     customers() { return load().customers; },
@@ -280,6 +292,19 @@
       return { ok: true, receipt: res.receipt };
     },
 
+    addProducts(list) {  // catalog import (JSON array, same schema as seed)
+      const db = load();
+      let added = 0;
+      list.forEach(p => {
+        if (!p.brand || !p.model || !p.variants || !p.variants.length) return;
+        if (db.products.some(x => x.brand + '/' + x.model === p.brand + '/' + p.model)) return;
+        p.upcPrefix = p.upcPrefix || p.model; p.wholesale = Number(p.wholesale) || 0; p.retail = Number(p.retail) || 0;
+        p.shapes = p.shapes || { lens: 'rect', color: '#1a1a1a' };
+        db.products.push(p); added++;
+      });
+      save(db);
+      return { ok: true, added };
+    },
     exportJSON() { return JSON.stringify(load(), null, 2); },
     importJSON(str) {
       const db = JSON.parse(str);

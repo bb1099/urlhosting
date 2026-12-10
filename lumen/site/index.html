@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#282a2e" />
 <title>Ottica Lumen — Occhiali a Potenza</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
 </head>
 <body class="dark">
 <div class="wrap wide">
@@ -111,6 +113,9 @@
       '<div class="sub" style="margin:10px auto 16px">Grazie, ' + esc(name) + '. Il modello non è in vetrina: lo reperiamo tramite fornitura o colleghi ottici della nostra rete e ti chiamiamo appena arriva.</div>' +
       '<button class="btn" onclick="this.closest(\'.card\').remove()">Chiudi</button></div>');
   };
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
 </script>
 </body>
 </html>
