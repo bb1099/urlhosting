@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#16202e" />
+<title>Lumen POS</title>
+<link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">Lumen <span>POS</span></div>
+    <div class="where"><a href="/urlhosting/lumen/">Plattform</a> · Kasse</div>
+  </div>
+  <h1>Kasse</h1>
+  <div class="sub">Seriennummer scannen oder eintippen — Brille landet im Warenkorb.</div>
+
+  <input id="scan" class="scanfield" placeholder="Serial scannen / eintippen… z.B. LUM-0001-…" autofocus />
+  <div id="scan-msg"></div>
+
+  <div class="card">
+    <h2>Warenkorb</h2>
+    <div id="cart"><div class="sub" style="margin:0">— leer —</div></div>
+    <div class="total">Summe: <span id="total">0,00 €</span></div>
+    <input id="customer" placeholder="Kund*in (optional)" style="margin-top:12px" />
+    <button class="btn btn-primary" id="checkout" style="margin-top:12px">Verkauf abschließen</button>
+  </div>
+
+  <div id="receipt"></div>
+</div>
+
+<script src="/urlhosting/lumen/db.js"></script>
+<script src="/urlhosting/lumen/common.js"></script>
+<script>
+  let cart = [];
+
+  function esc2(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '&#39;'); }
+
+  function renderCart() {
+    const c = document.getElementById('cart');
+    if (!cart.length) { c.innerHTML = '<div class="sub" style="margin:0">— leer —</div>'; }
+    else {
+      c.innerHTML = '<table>' + cart.map((s, i) => {
+        const u = Lumen.findUnit(s);
+        const price = Lumen.products().find(p => p.brand + '/' + p.model === u.productKey).retail;
+        return '<tr><td><span class="tag">' + s + '</span></td><td>' + esc(u.productKey.replace('/', ' ')) +
+          '<br/><span style="font-size:11px;color:var(--sub)">' + esc(u.variantKey) + '</span></td>' +
+          '<td style="text-align:right">' + eur(price) + ' <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="rm(' + i + ')">✕</button></td></tr>';
+      }).join('') + '</table>';
+    }
+    const priceOf = s => {
+      const u = Lumen.findUnit(s);
+      return Lumen.products().find(p => p.brand + '/' + p.model === u.productKey).retail;
+    };
+    const t = cart.reduce((sum, s) => sum + priceOf(s), 0);
+    document.getElementById('total').textContent = eur(t);
+  }
+  window.rm = function (i) { cart.splice(i, 1); renderCart(); };
+
+  document.getElementById('scan').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const msg = document.getElementById('scan-msg');
+    const u = Lumen.findUnit(e.target.value.trim());
+    if (!u) { msg.innerHTML = '<div class="errmsg">✗ Seriennummer nicht gefunden.</div>'; return; }
+    if (u.status !== 'FLOOR' && u.status !== 'RESERVED') {
+      msg.innerHTML = '<div class="errmsg">✗ Nicht verkaufbar: ' + esc(u.productKey) + ' hat Status ' + u.status + '.</div>'; return;
+    }
+    if (cart.includes(u.serial)) { msg.innerHTML = '<div class="errmsg">✗ Bereits im Warenkorb.</div>'; return; }
+    cart.push(u.serial);
+    msg.innerHTML = '<div class="okmsg">✓ ' + esc(u.productKey.replace('/', ' ')) + ' · ' + esc(u.variantKey) + ' hinzugefügt.</div>';
+    e.target.value = '';
+    renderCart();
+  });
+
+  document.getElementById('checkout').addEventListener('click', () => {
+    if (!cart.length) return;
+    const r = Lumen.sell(cart, document.getElementById('customer').value.trim() || 'Barverkauf');
+    const box = document.getElementById('receipt');
+    if (!r.ok) { box.innerHTML = '<div class="errmsg">✗ Verkauf nicht möglich (' + esc(r.reason || '?') + ' · Serial ' + esc(r.serial || '?') + ')</div>'; return; }
+    box.innerHTML = '<div class="card"><h2>Beleg ' + r.receipt.id + '</h2>' +
+      '<table>' + r.receipt.items.map(it => '<tr><td><span class="tag">' + it.serial + '</span> ' + esc(it.name) + ' · ' + esc(it.variant) +
+      '</td><td style="text-align:right">' + eur(it.price) + '</td></tr>').join('') + '</table>' +
+      '<div class="total">Summe: <b>' + eur(r.receipt.total) + '</b></div>' +
+      '<div class="sub" style="margin-top:8px">Kund*in: ' + esc(r.receipt.customer) + '</div></div>';
+    cart = [];
+    renderCart();
+  });
+
+  renderCart();
+</script>
+</body>
+</html>
