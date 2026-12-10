@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f1f1f0" />
+<title>Lumen Optik — Brillen in Ihrer Stadt</title>
+<link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+</head>
+<body>
+<div class="wrap wide">
+
+  <header class="site-head">
+    <div class="logo">Lumen <span>Optik</span></div>
+    <nav class="site-nav"><span>Kollektion</span><span>Click &amp; Collect</span><span>Öffnungszeiten</span></nav>
+  </header>
+
+  <section class="hero">
+    <h1>Brillen, die im Laden liegen.<br/>Online reserviert.</h1>
+    <p>Unser Webshop zeigt den echten Bestand aus dem Geschäft. Reservieren Sie Ihr Modell, kommen Sie vorbei, zahlen Sie vor Ort — Anpassung und Beratung inklusive.</p>
+  </section>
+
+  <div id="grid" class="grid"></div>
+
+  <footer class="site-foot">
+    Lumen Optik · Musterstraße 12 · Di–Sa 10–18 Uhr · Click &amp; Collect: bezahlen &amp; abholen im Geschäft<br/>
+    Demo-Shop: Bestand und Preise sind Testdaten aus dem Shopsystem.
+  </footer>
+</div>
+
+<!-- product detail overlay -->
+<div id="overlay" style="display:none; position:fixed; inset:0; background:rgba(23,23,26,0.35); z-index:50; padding:16px; overflow:auto">
+  <div style="max-width:460px; margin:8vh auto; background:var(--surface); border-radius:14px; border:1px solid var(--line-strong); padding:22px">
+    <div style="display:flex; justify-content:space-between; align-items:baseline">
+      <h2 id="ov-name" style="font-size:18px"></h2>
+      <button class="btn btn-ghost" style="padding:6px 12px" onclick="closeOv()">✕</button>
+    </div>
+    <div id="ov-art" style="text-align:center; padding:18px 0"></div>
+    <div id="ov-body"></div>
+  </div>
+</div>
+
+<script src="/urlhosting/lumen/db.js"></script>
+<script src="/urlhosting/lumen/common.js"></script>
+<script>
+  const products = Lumen.products();
+  const st = Lumen.stockByVariant();
+  const stockOf = (pk, vk) => Lumen.sellableUnits(pk, vk).length;
+
+  const grid = document.getElementById('grid');
+  products.forEach(p => {
+    const pk = p.brand + '/' + p.model;
+    const sellable = p.variants.reduce((n, v) => n + stockOf(pk, v.color + '/' + v.size), 0);
+    grid.insertAdjacentHTML('beforeend',
+      '<div class="tile" onclick="openProduct(\'' + esc(p.brand + '/' + p.model) + '\')">' +
+      '<div style="text-align:center">' + frameSVG(p.shapes.lens, p.shapes.color, 130) + '</div>' +
+      '<div><b>' + esc(p.brand) + '</b> ' + esc(p.name) + '<br/><span style="font-size:12px;color:var(--sub)">Modell ' + esc(p.model) + '</span></div>' +
+      '<div class="price">' + eur(p.retail) + '</div>' +
+      '<div class="stock-note ' + (sellable ? 'on' : 'off') + '">' + (sellable ? '● im Laden verfügbar' : '✗ derzeit ausverkauft') + '</div>' +
+      '</div>');
+  });
+
+  window.openProduct = function (pk) {
+    const p = products.find(x => x.brand + '/' + x.model === pk);
+    document.getElementById('ov-name').innerHTML = esc(p.brand) + ' ' + esc(p.name);
+    document.getElementById('ov-art').innerHTML = frameSVG(p.shapes.lens, p.shapes.color, 220);
+    const rows = p.variants.map(v => {
+      const vk = v.color + '/' + v.size;
+      const n = stockOf(pk, vk);
+      return '<tr><td>' + esc(v.color) + ' · Größe ' + v.size + '</td>' +
+        '<td style="text-align:right" class="stock-note ' + (n ? 'on' : 'off') + '">' + (n ? '● ' + n + ' Stück' : '✗ ausverkauft') + '</td>' +
+        '<td style="text-align:right">' + (n ? '<button class="btn btn-primary" style="padding:9px 14px" onclick="reserve(\'' + esc(pk) + '\',\'' + esc(vk) + '\')">Reservieren</button>' : '') + '</td></tr>';
+    }).join('');
+    document.getElementById('ov-body').innerHTML =
+      '<table>' + rows + '</table>' +
+      '<div class="sub" style="margin-top:12px">' + eur(p.retail) + ' · Reservierung ist kostenlos und unverbindlich. Die Brille wird bis zum nächstmöglichen Abholtermin für Sie zurückgelegt.</div>';
+    document.getElementById('overlay').style.display = 'block';
+  };
+  window.closeOv = function () { document.getElementById('overlay').style.display = 'none'; };
+
+  window.reserve = function (pk, vk) {
+    const name = prompt('Ihr Name für die Abholung:');
+    if (!name) return;
+    const r = Lumen.placeOrder(name, pk, vk, 'click-collect');
+    if (!r.ok) { alert('Leider gerade vergriffen.'); return; }
+    closeOv();
+    document.getElementById('grid').insertAdjacentHTML('beforebegin',
+      '<div class="card raise" style="text-align:center"><h2>Reserviert!</h2>' +
+      'Auftrag <span class="tag">' + r.order.id + '</span><br/>' +
+      '<span class="sub" style="margin:10px 0">Danke, ' + esc(name) + '. Wir legen die Brille für Sie zurück. Einfach im Geschäft unter dem Auftrag abholen und an der Kasse bezahlen.</span>' +
+      '<button class="btn" onclick="this.parentElement.remove()">Schließen</button></div>');
+  };
+</script>
+</body>
+</html>

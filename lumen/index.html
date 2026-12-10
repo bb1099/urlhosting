@@ -3,60 +3,39 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#16202e" />
-<title>Lumen Optik — Plattform</title>
+<meta name="theme-color" content="#f1f1f0" />
+<title>Lumen — Plattform</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo">Lumen <span>Optik</span></div>
-    <div class="where">Plattform · Prototyp</div>
+    <div class="logo">Lumen <span>Plattform</span></div>
+    <div class="where">Demo · eine Datenbasis, zwei Welten</div>
   </div>
-  <h1>Ein System. Fünf Apps. Eine Datenbasis.</h1>
-  <div class="sub">Alle Apps teilen dieselbe Produktdatenbank (Demo-Modus: Browser-Speicher dieser Domain). Was du in einer App scannst, sehen die anderen sofort. Öffne zwei Apps nebeneinander und teste es.</div>
+
+  <h1>Lumen</h1>
+  <div class="sub">Ein System für den Optikerladen: Die öffentliche Website und das interne Backoffice (Kasse, Lager, Inventur) lesen und schreiben denselben Bestand. Unten sind beide Welten — im selben Browser getestet, synchronisiert sich alles live.</div>
+
+  <a class="door" href="/urlhosting/lumen/site/"><b>Website — für Kunden</b><span class="d">Öffentliche Shop-Seite: Kollektion mit Live-Bestand, Reservierung per Click &amp; Collect. So sieht es der Kunde.</span><span class="meta">ÖFFENTLICH</span></a>
+
+  <a class="door" href="/urlhosting/lumen/back/"><b>Backoffice — für den Laden</b><span class="d">Admin-Ansicht über alle Plattformen: Übersicht, offene Aufträge, dann Kasse (POS), Lager (CRM) und Inventur (Count).</span><span class="meta">INTERN · PERSONAL</span></a>
 
   <div class="card">
-    <h2>Die Apps</h2>
+    <h2>Der 5-Minuten-Test</h2>
     <table>
-      <tr><td><b><a href="/urlhosting/lumen/count/">Count</a></b></td><td>Die Inventur-App: Rahmen scannen, bestätigen, QR-Etikett entsteht, Quarantäne für Unbekanntes.</td></tr>
-      <tr><td><b><a href="/urlhosting/lumen/crm/">CRM</a></b></td><td>Lager, Artikel-Trace (jede Bewegung), Web-Aufträge abholen, Umbuchungen.</td></tr>
-      <tr><td><b><a href="/urlhosting/lumen/pos/">POS</a></b></td><td>Kasse: QR scannen → Beleg → Lager zieht sich selbst ab.</td></tr>
-      <tr><td><b><a href="/urlhosting/lumen/shop/">Webshop</a></b></td><td>Öffentliche Seite: Katalog aus derselben Datenbasis, Live-Bestand, Click & Collect.</td></tr>
+      <tr><td><b>1</b></td><td><a href="/urlhosting/lumen/back/count/" target="_blank">Count</a>: UPC <span class="tag">0805289448901</span> eintippen → bestätigen → Einheit mit QR entsteht. Noch 1–2 weitere scannen.</td></tr>
+      <tr><td><b>2</b></td><td><a href="/urlhosting/lumen/site/" target="_blank">Website</a> (Kundenansicht): die gescannten Brillen stehen im Katalog. Eine reservieren.</td></tr>
+      <tr><td><b>3</b></td><td><a href="/urlhosting/lumen/back/" target="_blank">Backoffice</a>: der Auftrag erscheint offen. "Abholen &amp; Verkauf" schließt ihn.</td></tr>
+      <tr><td><b>4</b></td><td><a href="/urlhosting/lumen/back/pos/" target="_blank">POS</a>: Serial einer anderen Brille eintippen → verkaufen → Beleg.</td></tr>
+      <tr><td><b>5</b></td><td>Zurück zur <a href="/urlhosting/lumen/site/" target="_blank">Website</a> bzw. <a href="/urlhosting/lumen/back/crm/" target="_blank">CRM</a>: Bestand hat sich überall gezogen.</td></tr>
     </table>
   </div>
 
   <div class="card">
-    <h2>So testet ihr das heute Nacht (der Rundflug, ~5 Minuten)</h2>
-    <table>
-      <tr><td><b>1</b></td><td><a href="/urlhosting/lumen/count/" target="_blank">Count</a> öffnen. UPC <span class="tag">0805289448901</span> eintippen (oder einen anderen aus der Test-UPC-Liste unten) → Produkt erscheint → bestätigen → Seriennummer entsteht.</td></tr>
-      <tr><td><b>2</b></td><td><a href="/urlhosting/lumen/crm/" target="_blank">CRM</a> öffnen: der neue Rahmen steht im Lager, mit Trace vom ersten Scan an.</td></tr>
-      <tr><td><b>3</b></td><td><a href="/urlhosting/lumen/shop/" target="_blank">Webshop</a> öffnen: Bestand zeigt ihn. Eine Brille in den Warenkorb → Click-&-Collect-Auftrag → die konkrete Einheit wird RESERVIERT.</td></tr>
-      <tr><td><b>4</b></td><td>Zurück ins CRM: Auftrag liegt an, „Abholen & Verkauf” → fertig. POS zeigt denselben Bestand.</td></tr>
-      <tr><td><b>5</b></td><td><a href="/urlhosting/lumen/pos/" target="_blank">POS</a>: eine andere Seriennummer scannen (eintippen), verkaufen, Bezicht sieht aus wie echt.</td></tr>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>Test-UPCs (Demo-Katalog, „Frames-Data-Ersatz”)</h2>
-    <div id="upcs" class="sub" style="margin:0"></div>
-  </div>
-
-  <div class="card">
-    <h2>Ehrliche Grenzen dieses Prototyps</h2>
-    <div class="sub" style="margin:0">
-      Demo-Daten (fiktive Rahmen), Browser-Speicher statt Server-Datenbank, QR als Bild ohne echten Scan-Code (Cameras scannen später), keine echte Zahlungsanbindung. Die Flüsse, die Datenstruktur und die Verknüpfung sind echt — das ist der Punkt dieses Prototyps.
-      <br/><br/><button class="btn btn-ghost" onclick="if(confirm('Alles zurücksetzen (Demo-Daten neu)?')){Lumen.reset();location.reload();}">Demo-Daten zurücksetzen</button>
-    </div>
+    <h2>Ehrliche Grenzen (Demo)</h2>
+    <div class="sub" style="margin:0">Daten liegen im Browser (localStorage) — nur dieser Browser, dieses Gerät. Der Produktkatalog ist Demo-Daten; in Produktion speist Frames Data die UP C→Produkt-Zuordnung. Eine echte Datenbank ersetzt localStorage, ohne dass die Abläufe sich ändern.</div>
   </div>
 </div>
-<script src="/urlhosting/lumen/db.js"></script>
-<script src="/urlhosting/lumen/common.js"></script>
-<script>
-  const el = document.getElementById('upcs');
-  el.innerHTML = Lumen.products().map(p =>
-    p.variants.map(v => '<span class="tag">' + v.upc + '</span> ' + p.brand + ' ' + p.model + ' · ' + v.color
-  ).join('<br/>')).join('<br/>');
-</script>
 </body>
 </html>

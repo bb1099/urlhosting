@@ -17,6 +17,6 @@ function frameSVG(shape, color, size) {
 function esc(s) { return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 function eur(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
 function statusPill(s) {
-  const cls = { FLOOR:'p-green', RESERVED:'p-blue', HOLD:'p-blue', REPAIR:'p-gray', SOLD:'p-dark', RECEIVED:'p-amber', LABELED:'p-amber', RETURNED:'p-red' }[s] || 'p-gray';
+  const cls = { FLOOR:'p-mid', RESERVED:'p-dark', HOLD:'p-dark', REPAIR:'p-soft', SOLD:'p-strike', RECEIVED:'p-soft', LABELED:'p-soft', RETURNED:'p-soft' }[s] || 'pill';
   return '<span class="pill ' + cls + '">' + s + '</span>';
 }

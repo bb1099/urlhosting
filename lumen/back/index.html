@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f1f1f0" />
+<title>Lumen Backoffice</title>
+<link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">Lumen <span>Backoffice</span></div>
+    <div class="where">Intern · Admin-Ansicht</div>
+  </div>
+
+  <h1>Übersicht</h1>
+  <div class="sub">Der ganze Laden auf einen Blick: Bestand, Aufträge und jede Bewegung. Alle Apps teilen sich dieselbe Datenbasis.</div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>Offene Web-Aufträge (Click &amp; Collect)</h2>
+    <div id="orders"></div>
+  </div>
+
+  <div class="card">
+    <h2>Plattformen</h2>
+    <a class="door" href="/urlhosting/lumen/back/pos/"><b>POS — Kasse</b><span class="d">QR scannen → Warenkorb → Beleg. Für den Ladentisch, eine Hand, große Tasten.</span><span class="meta"> persönliches Gerät · Verkäufer</span></a>
+    <a class="door" href="/urlhosting/lumen/back/crm/"><b>CRM — Lager &amp; Aufträge</b><span class="d">Jede Einheit mit Status und Ort, voller Trace, Umbuchungen, Reparaturen.</span><span class="meta"> Backoffice · Inhaber</span></a>
+    <a class="door" href="/urlhosting/lumen/back/count/"><b>Count — Inventur &amp; Zugang</b><span class="d">Hersteller-UPC scannen → Produktdaten → Einheit mit QR-Seriennummer entsteht.</span><span class="meta"> Wareneingang · Neu</span></a>
+    <a class="door" href="/urlhosting/lumen/site/"><b>Website — öffentlich</b><span class="d">Die Kundenseite: Katalog aus derselben Datenbasis, Live-Bestand, Reservierung.</span><span class="meta"> Außenansicht · Kunden</span></a>
+  </div>
+
+  <div class="card">
+    <h2>Letzte Bewegungen</h2>
+    <div id="feed"></div>
+  </div>
+</div>
+
+<script src="/urlhosting/lumen/db.js"></script>
+<script src="/urlhosting/lumen/common.js"></script>
+<script>
+  const db = JSON.parse(localStorage.getItem('lumen_db_v1') || 'null');
+  if (!db) { Lumen.reset(); location.reload(); }
+  const live = () => JSON.parse(localStorage.getItem('lumen_db_v1'));
+
+  function render() {
+    const d = live();
+    const by = s => d.units.filter(u => u.status === s).length;
+    document.getElementById('kpis').innerHTML =
+      kpi('Einheiten im System', d.units.length) +
+      kpi('Im Verkauf', by('FLOOR')) +
+      kpi('Reserviert', by('RESERVED')) +
+      kpi('Reparatur', by('REPAIR')) +
+      kpi('Verkauft', by('SOLD')) +
+      kpi('Offene Aufträge', d.orders.filter(o => o.status === 'OPEN').length);
+
+    const open = d.orders.filter(o => o.status === 'OPEN');
+    document.getElementById('orders').innerHTML = open.length
+      ? '<table>' + open.map(o =>
+        '<tr><td><span class="tag">' + o.id + '</span></td><td>' + esc(o.customer) + '<br/><span style="font-size:12px;color:var(--sub)">' + esc(o.productKey.replace('/', ' ')) + ' · ' + esc(o.variantKey) + '</span></td>' +
+        '<td style="text-align:right"><button class="btn btn-primary" style="padding:9px 14px" onclick="fulfill(\'' + o.id + '\')">Abholen &amp; Verkauf</button></td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— keine offenen Aufträge —</div>';
+
+    const evts = [];
+    d.units.forEach(u => u.events.slice(-3).forEach(e => evts.push({ t: e.t, serial: u.serial, e })));
+    evts.sort((a, b) => b.t.localeCompare(a.t));
+    document.getElementById('feed').innerHTML = evts.length
+      ? '<table>' + evts.slice(0, 12).map(x =>
+        '<tr><td style="color:var(--faint);white-space:nowrap;font-size:12px">' + x.t.slice(0, 16).replace('T', ' ') + '</td>' +
+        '<td><span class="tag">' + x.serial + '</span></td><td>' + statusPill(x.e.type) + '</td><td style="color:var(--sub)">' + esc(x.e.by) + (x.e.note ? ' · ' + esc(x.e.note) : '') + '</td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">Noch keine Bewegungen. Fang mit Count an.</div>';
+  }
+  const kpi = (l, v) => '<div class="kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div></div>';
+
+  window.fulfill = async function (id) {
+    const r = Lumen.fulfillOrder(id, 'backoffice');
+    if (!r.ok) { alert('Auftrag nicht abschließbar.'); return; }
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>
