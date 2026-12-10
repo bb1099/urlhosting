@@ -1,40 +1,41 @@
 <!doctype html>
-<html lang="de">
+<html lang="it">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e9e9e7" />
-<title>Lumen — Plattform</title>
+<title>Ottica Lumen — Potenza</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="logo">Lumen <span>Plattform</span></div>
-    <div class="where">Demo · eine Datenbasis, zwei Welten</div>
+    <div class="logo">Ottica <span>Lumen</span></div>
+    <div class="where">Potenza · Demo</div>
   </div>
 
-  <h1>Lumen</h1>
-  <div class="sub">Ein System für den Optikerladen: Die öffentliche Website und das interne Backoffice (Kasse, Lager, Inventur) lesen und schreiben denselben Bestand. Unten sind beide Welten — im selben Browser getestet, synchronisiert sich alles live.</div>
+  <h1>Ottica Lumen</h1>
+  <div class="sub">Un unico sistema per il negozio: il sito pubblico e la gestione interna (cassa, magazzino, inventario, clienti) leggono e scrivono lo stesso stock. Il sistema parte da zero — l'inventario nasce scansione dopo scansione.</div>
 
-  <a class="door" href="/urlhosting/lumen/site/"><b>Website — für Kunden</b><span class="d">Öffentliche Shop-Seite: Kollektion mit Live-Bestand, Reservierung per Click &amp; Collect. So sieht es der Kunde.</span><span class="meta">ÖFFENTLICH</span></a>
+  <a class="door" href="/urlhosting/lumen/site/"><b>Sito — per i clienti</b><span class="d">Vetrina pubblica con stock in tempo reale, prenotazione Click &amp; Collect, richiesta di reperimento per modelli esauriti.</span><span class="meta">pubblico</span></a>
 
-  <a class="door" href="/urlhosting/lumen/back/"><b>Backoffice — für den Laden</b><span class="d">Admin-Ansicht über alle Plattformen: Übersicht, offene Aufträge, dann Kasse (POS), Lager (CRM) und Inventur (Count).</span><span class="meta">INTERN · PERSONAL</span></a>
+  <a class="door" href="/urlhosting/lumen/back/"><b>Gestione — per il negozio</b><span class="d">Panoramica su tutte le piattaforme: consegne in arrivo, ordini, clienti, richieste; poi cassa (POS), magazzino (CRM) e inventario (Count).</span><span class="meta">interno · personale</span></a>
 
   <div class="card">
-    <h2>Der 5-Minuten-Test</h2>
+    <h2>Il giro completo, 6 minuti</h2>
     <table>
-      <tr><td><b>1</b></td><td><a href="/urlhosting/lumen/back/count/" target="_blank">Count</a>: UPC <span class="tag">0805289448901</span> eintippen → bestätigen → Einheit mit QR entsteht. Noch 1–2 weitere scannen.</td></tr>
-      <tr><td><b>2</b></td><td><a href="/urlhosting/lumen/site/" target="_blank">Website</a> (Kundenansicht): die gescannten Brillen stehen im Katalog. Eine reservieren.</td></tr>
-      <tr><td><b>3</b></td><td><a href="/urlhosting/lumen/back/" target="_blank">Backoffice</a>: der Auftrag erscheint offen. "Abholen &amp; Verkauf" schließt ihn.</td></tr>
-      <tr><td><b>4</b></td><td><a href="/urlhosting/lumen/back/pos/" target="_blank">POS</a>: Serial einer anderen Brille eintippen → verkaufen → Beleg.</td></tr>
-      <tr><td><b>5</b></td><td>Zurück zur <a href="/urlhosting/lumen/site/" target="_blank">Website</a> bzw. <a href="/urlhosting/lumen/back/crm/" target="_blank">CRM</a>: Bestand hat sich überall gezogen.</td></tr>
+      <tr><td><b>1</b></td><td><a href="/urlhosting/lumen/back/" target="_blank">Gestione</a>: apri una consegna in arrivo dal fornitore (es. Vision Group Sud, Napoli).</td></tr>
+      <tr><td><b>2</b></td><td><a href="/urlhosting/lumen/back/count/" target="_blank">Count</a>: scansiona la UPC <span class="tag">0805289448901</span> — il sistema riconosce l'arrivo atteso e crea l'unità. Scansione = merce a catalogo.</td></tr>
+      <tr><td><b>3</b></td><td><a href="/urlhosting/lumen/site/" target="_blank">Sito</a>: il modello appena scansionato è in vetrina con stock vivo. Prenotalo.</td></tr>
+      <tr><td><b>4</b></td><td><a href="/urlhosting/lumen/back/" target="_blank">Gestione</a>: l'ordine appare tra gli ordini aperti → "Ritiro e vendita" lo chiude e il cliente entra nell'anagrafica.</td></tr>
+      <tr><td><b>5</b></td><td><a href="/urlhosting/lumen/back/pos/" target="_blank">POS</a>: vendi un'altra unità al banco, scegliendo il cliente dall'anagrafica.</td></tr>
+      <tr><td><b>6</b></td><td><a href="/urlhosting/lumen/site/" target="_blank">Sito</a>: un modello esaurito → "Richiedi al negozio" → richiesta di reperimento, che la Gestione affida a un ottico partner di Potenza.</td></tr>
     </table>
   </div>
 
   <div class="card">
-    <h2>Ehrliche Grenzen (Demo)</h2>
-    <div class="sub" style="margin:0">Daten liegen im Browser (localStorage) — nur dieser Browser, dieses Gerät. Der Produktkatalog ist Demo-Daten; in Produktion speist Frames Data die UP C→Produkt-Zuordnung. Eine echte Datenbank ersetzt localStorage, ohne dass die Abläufe sich ändern.</div>
+    <h2>Limiti onesti (demo)</h2>
+    <div class="sub" style="margin:0">I dati vivono nel browser (localStorage) — solo questo browser, questo dispositivo. Catalogo e rete di partner sono dati dimostrativi; in produzione Frames Data alimenta la corrispondenza UPC→prodotto e un database reale sostituisce il localStorage, senza cambiare i flussi.</div>
   </div>
 </div>
 </body>

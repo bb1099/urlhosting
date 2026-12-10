@@ -1,30 +1,32 @@
 <!doctype html>
-<html lang="de">
+<html lang="it">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e9e9e7" />
-<title>Lumen POS</title>
+<title>Lumen — POS · Cassa</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="logo">Lumen <span>POS</span></div>
-    <div class="where"><a href="/urlhosting/lumen/back/">Backoffice</a> · Kasse</div>
+    <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · cassa</div>
   </div>
-  <h1>Kasse</h1>
-  <div class="sub">Seriennummer scannen oder eintippen — Brille landet im Warenkorb.</div>
 
-  <input id="scan" class="scanfield" placeholder="Serial scannen / eintippen… z.B. LUM-0001-…" autofocus />
+  <h1>Cassa</h1>
+  <div class="sub">Scansiona il QR (demo: digita il seriale) — la montatura entra nel carrello. Il cliente viene registrato nell'anagrafica.</div>
+
+  <input id="scan" class="scanfield" placeholder="Scansiona / digita il seriale… LUM-0001-…" autofocus />
   <div id="scan-msg"></div>
 
   <div class="card">
-    <h2>Warenkorb</h2>
-    <div id="cart"><div class="sub" style="margin:0">— leer —</div></div>
-    <div class="total">Summe: <span id="total">0,00 €</span></div>
-    <input id="customer" placeholder="Kund*in (optional)" style="margin-top:12px" />
-    <button class="btn btn-primary" id="checkout" style="margin-top:12px">Verkauf abschließen</button>
+    <h2>Carrello</h2>
+    <div id="cart"><div class="sub" style="margin:0">— vuoto —</div></div>
+    <div class="total">Totale<span id="total">0,00 €</span></div>
+    <input id="customer" list="cust-list" placeholder="Cliente (nome, per l'anagrafica)" style="margin-top:14px" />
+    <datalist id="cust-list"></datalist>
+    <button class="btn btn-big btn-primary" id="checkout" style="margin-top:12px">Chiudi la vendita</button>
   </div>
 
   <div id="receipt"></div>
@@ -35,54 +37,54 @@
 <script>
   let cart = [];
 
-  function esc2(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '&#39;'); }
-
+  function priceOf(serial) {
+    const u = Lumen.findUnit(serial);
+    return Lumen.products().find(p => p.brand + '/' + p.model === u.productKey).retail;
+  }
   function renderCart() {
     const c = document.getElementById('cart');
-    if (!cart.length) { c.innerHTML = '<div class="sub" style="margin:0">— leer —</div>'; }
-    else {
-      c.innerHTML = '<table>' + cart.map((s, i) => {
-        const u = Lumen.findUnit(s);
-        const price = Lumen.products().find(p => p.brand + '/' + p.model === u.productKey).retail;
-        return '<tr><td><span class="tag">' + s + '</span></td><td>' + esc(u.productKey.replace('/', ' ')) +
-          '<br/><span style="font-size:11px;color:var(--sub)">' + esc(u.variantKey) + '</span></td>' +
-          '<td style="text-align:right">' + eur(price) + ' <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="rm(' + i + ')">✕</button></td></tr>';
-      }).join('') + '</table>';
-    }
-    const priceOf = s => {
-      const u = Lumen.findUnit(s);
-      return Lumen.products().find(p => p.brand + '/' + p.model === u.productKey).retail;
-    };
-    const t = cart.reduce((sum, s) => sum + priceOf(s), 0);
-    document.getElementById('total').textContent = eur(t);
+    c.innerHTML = cart.length
+      ? '<table>' + cart.map((s, i) => {
+          const u = Lumen.findUnit(s);
+          return '<tr><td><span class="tag">' + s + '</span></td><td>' + esc(u.productKey.replace('/', ' ')) +
+            '<br/><span style="font-size:11px;color:var(--sub)">' + esc(u.variantKey) + '</span></td>' +
+            '<td style="text-align:right">' + eur(priceOf(s)) + ' <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="rm(' + i + ')">✕</button></td></tr>';
+        }).join('') + '</table>'
+      : '<div class="sub" style="margin:0">— vuoto —</div>';
+    document.getElementById('total').textContent = eur(cart.reduce((n, s) => n + priceOf(s), 0));
+    document.getElementById('cust-list').innerHTML =
+      Lumen.customers().map(c2 => '<option value="' + esc(c2.name) + '">').join('');
   }
   window.rm = function (i) { cart.splice(i, 1); renderCart(); };
 
   document.getElementById('scan').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const msg = document.getElementById('scan-msg');
-    const u = Lumen.findUnit(e.target.value.trim());
-    if (!u) { msg.innerHTML = '<div class="errmsg">✗ Seriennummer nicht gefunden.</div>'; return; }
+    const u = Lumen.findUnit(e.target.value);
+    if (!u) { msg.innerHTML = '<div class="errmsg">✗ Seriale non trovato.</div>'; return; }
     if (u.status !== 'FLOOR' && u.status !== 'RESERVED') {
-      msg.innerHTML = '<div class="errmsg">✗ Nicht verkaufbar: ' + esc(u.productKey) + ' hat Status ' + u.status + '.</div>'; return;
+      msg.innerHTML = '<div class="errmsg">✗ Non vendibile: stato ' + u.status + '.</div>'; return;
     }
-    if (cart.includes(u.serial)) { msg.innerHTML = '<div class="errmsg">✗ Bereits im Warenkorb.</div>'; return; }
+    if (cart.includes(u.serial)) { msg.innerHTML = '<div class="errmsg">✗ Già nel carrello.</div>'; return; }
     cart.push(u.serial);
-    msg.innerHTML = '<div class="okmsg">✓ ' + esc(u.productKey.replace('/', ' ')) + ' · ' + esc(u.variantKey) + ' hinzugefügt.</div>';
+    msg.innerHTML = '<div class="okmsg">✓ ' + esc(u.productKey.replace('/', ' ')) + ' · ' + esc(u.variantKey) + '</div>';
     e.target.value = '';
     renderCart();
   });
 
   document.getElementById('checkout').addEventListener('click', () => {
     if (!cart.length) return;
-    const r = Lumen.sell(cart, document.getElementById('customer').value.trim() || 'Barverkauf');
+    const name = document.getElementById('customer').value.trim();
+    let cust = null;
+    if (name) cust = Lumen.upsertCustomer(name).customer;
+    const r = Lumen.sell(cart, name || 'Vendita al banco', 'pos', cust ? cust.id : null);
     const box = document.getElementById('receipt');
-    if (!r.ok) { box.innerHTML = '<div class="errmsg">✗ Verkauf nicht möglich (' + esc(r.reason || '?') + ' · Serial ' + esc(r.serial || '?') + ')</div>'; return; }
-    box.innerHTML = '<div class="card"><h2>Beleg ' + r.receipt.id + '</h2>' +
+    if (!r.ok) { box.innerHTML = '<div class="errmsg">✗ Vendita non possibile (' + esc(r.reason || '?') + ' · seriale ' + esc(r.serial || '?') + ')</div>'; return; }
+    box.innerHTML = '<div class="card"><h2>Scontrino ' + r.receipt.id + '</h2>' +
       '<table>' + r.receipt.items.map(it => '<tr><td><span class="tag">' + it.serial + '</span> ' + esc(it.name) + ' · ' + esc(it.variant) +
       '</td><td style="text-align:right">' + eur(it.price) + '</td></tr>').join('') + '</table>' +
-      '<div class="total">Summe: <b>' + eur(r.receipt.total) + '</b></div>' +
-      '<div class="sub" style="margin-top:8px">Kund*in: ' + esc(r.receipt.customer) + '</div></div>';
+      '<div class="total">Totale<b>' + eur(r.receipt.total) + '</b></div>' +
+      '<div class="sub" style="margin-top:8px">Cliente: ' + esc(r.receipt.customer) + '</div></div>';
     cart = [];
     renderCart();
   });

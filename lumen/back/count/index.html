@@ -1,106 +1,113 @@
 <!doctype html>
-<html lang="de">
+<html lang="it">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e9e9e7" />
-<title>Lumen Count — Inventur</title>
+<title>Lumen — Count · Inventario</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="logo">Lumen <span>Count</span></div>
-    <div class="where"><a href="/urlhosting/lumen/back/">Backoffice</a> · Inventur</div>
+    <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · inventario</div>
   </div>
-  <h1>Rahmen scannen</h1>
-  <div class="sub">Hersteller-Barcode scannen (im Demo: UPC eintippen) → Produktdaten erscheinen → bestätigen → Einheit mit QR-Seriennummer entsteht im System.</div>
+
+  <h1>Scansiona la montatura</h1>
+  <div class="sub">UPC del produttore (demo: digita la UPC) → scheda prodotto → conferma → l'unità nasce con seriale QR. Se la UPC fa parte di una consegna attesa, il collegamento avviene da solo.</div>
 
   <div class="card">
-    <input id="scan" class="scanfield" placeholder="UPC scannen oder eintippen…" autocomplete="off" inputmode="numeric" />
-    <div id="result" style="margin-top:12px;"></div>
+    <input id="scan" class="scanfield" placeholder="Scansiona o digita la UPC…" autocomplete="off" inputmode="numeric" />
+    <div id="scan-msg"></div>
+  </div>
+
+  <div id="match" style="display:none" class="card">
+    <h2 id="m-name"></h2>
+    <div style="display:flex;gap:18px;align-items:center">
+      <div id="m-art"></div>
+      <div id="m-meta" style="font-size:13px"></div>
+    </div>
+    <div id="m-exp" class="sub" style="margin:12px 0 0"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <select id="m-loc" style="flex:1">
+        <option>Vetrina A</option><option>Vetrina B</option><option>Scaffale 1</option><option>Scaffale 2</option><option>Deposito</option>
+      </select>
+      <button class="btn btn-primary" style="flex:1" id="m-confirm">Conferma ingresso</button>
+    </div>
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="l">Heute gezählt</div><div class="v" id="k-today">0</div></div>
-    <div class="kpi"><div class="l">Einheiten im System</div><div class="v" id="k-units">0</div></div>
-    <div class="kpi"><div class="l">Quarantäne</div><div class="v" id="k-quar">0</div></div>
+    <div class="kpi"><div class="l">Unità totali</div><div class="v" id="k-units">0</div></div>
+    <div class="kpi"><div class="l">Scansioni</div><div class="v" id="k-scans">0</div></div>
+    <div class="kpi"><div class="l">Quarantena</div><div class="v" id="k-quar">0</div></div>
   </div>
 
   <div class="card">
-    <h2>Zuletzt gezählt</h2>
-    <table id="log"><tr><th>Zeit</th><th>Produkt</th><th>Seriennummer</th></tr></table>
+    <h2>Registro scansioni</h2>
+    <div id="log"></div>
   </div>
 
   <div class="card">
-    <h2>Quarantäne (nicht erkannt)</h2>
-    <div id="quar" class="sub" style="margin:0">— nichts in Quarantäne —</div>
+    <h2>UPC di prova</h2>
+    <div class="sub" style="margin:0" id="upclist"></div>
   </div>
 </div>
 
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
 <script>
-  const scan = document.getElementById('scan');
-  const result = document.getElementById('result');
-  let pending = null;
+  let current = null, currentDelivery = null;
 
-  function refresh() {
-    const db = Lumen.load();
-    document.getElementById('k-units').textContent = db.units.length;
-    const today = new Date().toISOString().slice(0, 10);
-    document.getElementById('k-today').textContent = db.countLog.filter(c => c.at.slice(0, 10) === today).length;
-    document.getElementById('k-quar').textContent = db.quarant.length;
-    document.getElementById('quar').innerHTML = db.quarant.length
-      ? db.quarant.map(q => '<span class="tag">' + esc(q.upc) + '</span> · ' + q.at.slice(11, 16)).join('<br/>')
-      : '— nichts in Quarantäne —';
-    const log = document.getElementById('log');
-    db.countLog.slice(-8).reverse().forEach(c => {
-      const u = db.units.find(u => u.serial === c.serial);
-      if (u) log.insertAdjacentHTML('beforeend',
-        '<tr><td>' + c.at.slice(11, 16) + '</td><td>' + esc(u.productKey.replace('/', ' ')) + ' · ' + esc(u.variantKey) + '</td><td><span class="tag">' + c.serial + '</span></td></tr>');
-    });
+  function kpis() {
+    const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
+    document.getElementById('k-units').textContent = d.units.length;
+    document.getElementById('k-scans').textContent = d.meta.counts.scans;
+    document.getElementById('k-quar').textContent = d.quarant.length;
+    document.getElementById('log').innerHTML = d.countLog.length
+      ? '<table>' + d.countLog.slice(-8).reverse().map(l =>
+        '<tr><td><span class="tag">' + l.serial + '</span></td><td>' + esc(l.upc) + '</td><td style="color:var(--faint);white-space:nowrap;font-size:12px">' + l.at.slice(0, 16).replace('T', ' ') + '</td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— ancora nessuna scansione —</div>';
+    document.getElementById('upclist').textContent = Object.values(Lumen.stockByVariant()).map(s => s.variant.upc + ' — ' + s.product.brand + ' ' + s.product.model + ' ' + s.variantKey).join('   ·   ');
   }
-  refresh();
 
-  scan.addEventListener('keydown', e => {
+  document.getElementById('scan').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const upc = scan.value.trim();
-    if (!upc) return;
-    scan.value = '';
-    const r = Lumen.countScan(upc);
+    const msg = document.getElementById('scan-msg');
+    const r = Lumen.countScan(e.target.value);
     if (!r.ok) {
-      pending = null;
-      result.innerHTML = '<div class="errmsg">✗ Kein Treffer für <span class="tag">' + esc(upc) + '</span> — in Quarantäne gelegt. Am Tagesende klären.</div>';
-      refresh();
-      return;
+      msg.innerHTML = '<div class="errmsg">UPC sconosciuta — finita in quarantena. In produzione, Frames Data riconosce quasi tutto.</div>';
+      document.getElementById('match').style.display = 'none';
+      kpis(); return;
     }
-    pending = upc;
-    result.innerHTML =
-      '<div class="card hit" style="margin:0">' +
-      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
-      '<div>' + frameSVG(r.product.shapes.lens, r.product.shapes.color, 110) + '</div>' +
-      '<div style="flex:1;min-width:200px"><b style="font-size:15px">' + esc(r.product.brand + ' ' + r.product.model) + '</b><br/>' +
-      '<span class="sub">' + esc(r.product.name) + ' · ' + esc(r.variant.color) + ' · Größe ' + r.variant.size + '</span><br/>' +
-      'EK ' + eur(r.product.wholesale) + ' · VK ' + eur(r.product.retail) + '</div></div>' +
-      '<div style="margin-top:12px"><select id="loc"><option>Wall A · Shelf 1</option><option>Wall A · Shelf 2</option><option>Wall B · Shelf 1</option><option>Wall B · Shelf 3</option><option>Wall C · Shelf 2</option><option>Island 1 · Row 2</option><option>Insel 2 · Row 1</option></select></div>' +
-      '<div style="margin-top:10px"><button class="btn btn-primary" onclick="confirmUnit()">✓ Bestätigen — Etikett drucken</button></div>' +
-      '</div>';
+    current = r; currentDelivery = r.expectedDelivery ? r.expectedDelivery.id : null;
+    msg.innerHTML = '';
+    document.getElementById('m-name').textContent = r.product.brand + ' ' + r.product.name;
+    document.getElementById('m-art').innerHTML = frameSVG(r.product.shapes.lens, r.product.shapes.color, 110);
+    document.getElementById('m-meta').innerHTML =
+      'Modello <b>' + esc(r.product.model) + '</b><br/>' + esc(r.variant.color) + ' · taglia ' + r.variant.size + '<br/>' +
+      'EK ' + eur(r.product.wholesale) + ' · VK ' + eur(r.product.retail);
+    document.getElementById('m-exp').innerHTML = r.expectedDelivery
+      ? 'Arrivo atteso da <b>' + esc(r.expectedDelivery.supplierName) + '</b> (' + r.expectedDelivery.id + ') — l\'ingresso verrà collegato alla consegna.'
+      : 'Nessuna consegna attesa per questa UPC — ingresso libero (merce a catalogo).';
+    document.getElementById('match').style.display = 'block';
+    e.target.value = '';
   });
 
-  window.confirmUnit = function () {
-    if (!pending) return;
-    const loc = (document.getElementById('loc') || {}).value || 'Wall A · Shelf 1';
-    const r = Lumen.createUnit(pending, loc, 'count');
-    pending = null;
-    result.innerHTML = r.ok
-      ? '<div class="okmsg">✓ Einheit erfasst: <span class="tag">' + r.serial + '</span></div>' +
-        '<div style="display:flex;gap:14px;margin-top:12px;align-items:center"><div class="qrbox"></div>' +
-        '<div class="sub" style="margin:0">QR-Etikett (Demo). Nächster Rahmen: einfach weiterscannen.</div></div>'
-      : '<div class="errmsg">✗ Fehler</div>';
-    refresh();
-  };
-  scan.focus();
+  document.getElementById('m-confirm').addEventListener('click', () => {
+    if (!current) return;
+    const loc = document.getElementById('m-loc').value;
+    const r = Lumen.createUnit(current.variant.upc, loc, 'count', currentDelivery);
+    if (!r.ok) return;
+    document.getElementById('match').style.display = 'none';
+    document.getElementById('scan-msg').innerHTML =
+      '<div class="okmsg">✓ Unità <span class="tag">' + r.serial + '</span> creata — ' + esc(loc) + '. Etichetta QR pronta.</div>' +
+      '<div class="qrbox" style="margin-top:10px"><div style="font-size:11px;color:var(--sub)">ETICHETTA QR (demo)</div><div class="big">' + r.serial + '</div></div>';
+    current = null; currentDelivery = null;
+    kpis();
+  });
+
+  kpis();
 </script>
 </body>
 </html>

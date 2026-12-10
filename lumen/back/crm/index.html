@@ -1,127 +1,115 @@
 <!doctype html>
-<html lang="de">
+<html lang="it">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e9e9e7" />
-<title>Lumen CRM</title>
+<title>Lumen — CRM · Magazzino &amp; Clienti</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="logo">Lumen <span>CRM</span></div>
-    <div class="where"><a href="/urlhosting/lumen/back/">Backoffice</a> · Lager & Aufträge</div>
+    <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · magazzino &amp; clienti</div>
   </div>
-  <h1>Lager</h1>
-  <div class="sub">Jede Einheit mit Status und Ort. Seriennummer eintippen für den vollen Trace.</div>
+
+  <h1>Magazzino</h1>
+  <div class="sub">Ogni unità con stato e posizione. Digita un seriale per la tracciabilità completa.</div>
 
   <div class="kpis">
-    <div class="kpi"><div class="l">Einheiten (nicht verkauft)</div><div class="v" id="k-stock">0</div></div>
-    <div class="kpi"><div class="l">Offene Web-Aufträge</div><div class="v" id="k-orders">0</div></div>
-    <div class="kpi"><div class="l">Verkauft (gesamt)</div><div class="v" id="k-sold">0</div></div>
+    <div class="kpi"><div class="l">Unità (non vendute)</div><div class="v" id="k-stock">0</div></div>
+    <div class="kpi"><div class="l">Clienti</div><div class="v" id="k-cust">0</div></div>
+    <div class="kpi"><div class="l">Reperimenti aperti</div><div class="v" id="k-sourcing">0</div></div>
   </div>
 
   <div class="card">
-    <h2>Web-Aufträge (Click & Collect)</h2>
-    <div id="orders"></div>
+    <h2>Cerca seriale</h2>
+    <input id="trace-in" class="scanfield" placeholder="LUM-0001-…" />
+    <div id="trace"></div>
   </div>
 
   <div class="card">
-    <h2>Artikel-Trace</h2>
-    <input id="find" class="scanfield" placeholder="Seriennummer, z.B. LUM-0001-…" />
-    <div id="trace" style="margin-top:12px;"></div>
+    <h2>Unità</h2>
+    <div id="units"></div>
   </div>
 
   <div class="card">
-    <h2>Bestand (nach Variante)</h2>
-    <table id="stock"><tr><th>Produkt</th><th>Variante</th><th>EK/VK</th><th>Bestand</th></tr></table>
+    <h2>Anagrafica clienti</h2>
+    <div id="customers"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <input id="nc-name" placeholder="Nome" style="flex:2;min-width:140px" />
+      <input id="nc-phone" placeholder="Telefono" style="flex:1;min-width:110px" />
+      <button class="btn" style="padding:14px 18px" onclick="addCustomer()">Aggiungi cliente</button>
+    </div>
   </div>
 
   <div class="card">
-    <h2>Alle Einheiten</h2>
-    <input id="filter" placeholder="Filter: Marke, Modell, Status, Ort…" />
-    <table id="units" style="margin-top:10px"><tr><th>Seriennummer</th><th>Produkt</th><th>Status</th><th>Ort</th><th></th></tr></table>
+    <h2>Stock per variante</h2>
+    <div id="stock"></div>
   </div>
 </div>
 
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
 <script>
-  function refresh() {
-    const db = Lumen.load();
-    document.getElementById('k-stock').textContent = db.units.filter(u => u.status !== 'SOLD').length;
-    document.getElementById('k-sold').textContent = db.units.filter(u => u.status === 'SOLD').length;
-    const openOrders = db.orders.filter(o => o.status === 'OPEN');
-    document.getElementById('k-orders').textContent = openOrders.length;
-    document.getElementById('orders').innerHTML = openOrders.length
-      ? '<table>' + openOrders.map(o =>
-          '<tr><td><span class="tag">' + o.id + '</span></td><td>' + esc(o.customer) + '<br/><span style="font-size:11px;color:var(--sub)">' +
-          esc(o.productKey.replace('/',' ')) + ' · ' + esc(o.variantKey) + ' · Einheit <span class="tag">' + o.unit + '</span></span></td>' +
-          '<td style="text-align:right"><button class="btn btn-primary" style="width:auto" onclick="fulfill(\'' + o.id + '\')">Abholen & Verkauf</button></td></tr>'
-        ).join('') + '</table>'
-      : '<div class="sub" style="margin:0">— keine offenen Aufträge —</div>';
+  function render() {
+    const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
+    const units = d.units.filter(u => u.status !== 'SOLD');
+    document.getElementById('k-stock').textContent = units.length;
+    document.getElementById('k-cust').textContent = d.customers.length;
+    document.getElementById('k-sourcing').textContent = d.sourcing.filter(s => s.status === 'OPEN').length;
+
+    document.getElementById('units').innerHTML = units.length
+      ? '<table><tr><th>Seriale</th><th>Modello</th><th>Stato</th><th></th></tr>' + units.slice().reverse().map(u =>
+        '<tr><td><span class="tag">' + u.serial + '</span></td>' +
+        '<td>' + esc(u.productKey.replace('/', ' ')) + '<br/><span style="font-size:11px;color:var(--sub)">' + esc(u.variantKey) + ' · ' + esc(u.location) + '</span></td>' +
+        '<td>' + statusPill(u.status) + '</td>' +
+        '<td style="text-align:right;white-space:nowrap">' +
+        (u.status === 'REPAIR' ? '<button class="btn" style="padding:8px 12px;font-size:11px;margin-right:6px" onclick="backFloor(\'' + u.serial + '\')">→ vetrina</button>' : '') +
+        (u.status === 'FLOOR' ? '<button class="btn btn-ghost" style="padding:8px 12px;font-size:11px" onclick="toRepair(\'' + u.serial + '\')">riparazione</button>' : '') +
+        '</td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— nessuna unità: il magazzino nasce in Count —</div>';
+
+    document.getElementById('customers').innerHTML = d.customers.length
+      ? '<table><tr><th>Cliente</th><th>Contatto</th><th>Storico</th></tr>' + d.customers.map(c => {
+          const h = Lumen.customerHistory(c.id);
+          return '<tr><td><b>' + esc(c.name) + '</b><br/><span style="font-size:11px;color:var(--faint)">' + c.id + '</span></td>' +
+          '<td>' + esc(c.phone || '—') + '<br/><span style="font-size:11px;color:var(--sub)">' + esc(c.email || '') + '</span></td>' +
+          '<td>' + h.receipts.length + ' acquisti · ' + h.orders.length + ' ordini · ' + h.sourcing.length + ' richieste</td></tr>';
+        }).join('') + '</table>'
+      : '<div class="sub" style="margin:0">— nessun cliente: nascono da ordini e vendite —</div>';
 
     const st = Lumen.stockByVariant();
-    const stock = document.getElementById('stock');
-    Object.values(st).forEach(s => {
-      stock.insertAdjacentHTML('beforeend', '<tr><td>' + esc(s.product.brand + ' ' + s.product.model) + '</td><td>' +
-        esc(s.variant.color) + ' · ' + s.variant.size + '</td><td>' + eur(s.product.wholesale) + ' / ' + eur(s.product.retail) +
-        '</td><td><b>' + s.onHand + '</b></td></tr>');
-    });
-
-    const units = document.getElementById('units');
-    units.innerHTML = '<tr><th>Seriennummer</th><th>Produkt</th><th>Status</th><th>Ort</th><th></th></tr>';
-    renderUnits('');
+    const rows = Object.keys(st).filter(k2 => st[k2].onHand > 0);
+    document.getElementById('stock').innerHTML = rows.length
+      ? '<table><tr><th>Variante</th><th>Disponibili</th></tr>' + rows.map(k2 =>
+        '<tr><td>' + esc(k2.split('|')[0].replace('/', ' ')) + '<br/><span style="font-size:11px;color:var(--sub)">' + esc(k2.split('|')[1]) + '</span></td>' +
+        '<td style="text-align:right">' + st[k2].onHand + '</td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— stock a zero: scansiona in Count —</div>';
   }
 
-  function renderUnits(q) {
-    const units = document.getElementById('units');
-    const db = Lumen.load();
-    const ql = q.toLowerCase();
-    db.units.filter(u => {
-      if (!ql) return true;
-      return (u.productKey + ' ' + u.variantKey + ' ' + u.status + ' ' + u.location + ' ' + u.serial).toLowerCase().includes(ql);
-    }).slice().reverse().slice(0, 40).forEach(u => {
-      units.insertAdjacentHTML('beforeend',
-        '<tr><td><span class="tag">' + u.serial + '</span></td><td>' + esc(u.productKey.replace('/',' ')) + '<br/>' +
-        '<span style="font-size:11px;color:var(--sub)">' + esc(u.variantKey) + '</span></td><td>' + statusPill(u.status) + '</td>' +
-        '<td style="font-size:11.5px">' + esc(u.location) + '</td>' +
-        '<td>' + (u.status === 'FLOOR'
-          ? '<button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="toRepair(\'' + u.serial + '\')">→ Reparatur</button>'
-          : (u.status === 'REPAIR'
-              ? '<button class="btn btn-ghost" style="padding:4px 10px;font-size:11px" onclick="toFloor(\'' + u.serial + '\')">→ zurück ins Regal</button>'
-              : '')) + '</td></tr>');
-    });
-  }
-
-  window.fulfill = function (id) {
-    const r = Lumen.fulfillOrder(id, 'crm');
-    alert(r.ok ? 'Verkauf abgeschlossen. Beleg ' + r.receipt.id + ' · ' + eur(r.receipt.total) : 'Fehler beim Abschluss.');
-    refresh();
-  };
-  window.toRepair = function (s) { Lumen.moveUnit(s, 'REPAIR', 'Werkstatt', 'crm', 'zur Reparatur'); refresh(); };
-  window.toFloor = function (s) { Lumen.moveUnit(s, 'FLOOR', 'Wall A · Shelf 1', 'crm', 'zurück ins Regal'); refresh(); };
-
-  document.getElementById('find').addEventListener('keydown', e => {
+  document.getElementById('trace-in').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const u = Lumen.findUnit(e.target.value);
-    const trace = document.getElementById('trace');
-    if (!u) { trace.innerHTML = '<div class="errmsg">✗ Seriennummer nicht gefunden.</div>'; return; }
-    const p = Lumen.products().find(p => p.brand + '/' + p.model === u.productKey);
-    trace.innerHTML = '<div class="card" style="margin:0">' +
-      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' + frameSVG(p.shapes.lens, p.shapes.color, 90) +
-      '<div><b>' + esc(p.brand + ' ' + p.model) + '</b> · ' + esc(u.variantKey) + '<br/>' +
-      statusPill(u.status) + ' · ' + esc(u.location) + '</div></div>' +
-      '<div class="timeline" style="margin-top:14px">' +
-      u.events.map(ev => '<div class="tl"><div class="t">' + esc(ev.type) + ' · ' + ev.t.slice(0, 16).replace('T', ' ') + '</div><div class="s">' +
-        esc(ev.by + (ev.note ? ' — ' + ev.note : '')) + '</div></div>').join('') + '</div></div>';
+    document.getElementById('trace').innerHTML = u
+      ? '<table style="margin-top:12px"><tr><th>Quando</th><th>Evento</th><th>Nota</th></tr>' + u.events.map(ev =>
+        '<tr><td style="white-space:nowrap;font-size:12px;color:var(--faint)">' + ev.t.slice(0, 16).replace('T', ' ') + '</td>' +
+        '<td>' + statusPill(ev.type) + '</td><td>' + esc(ev.by) + (ev.note ? ' · ' + esc(ev.note) : '') + '</td></tr>').join('') + '</table>'
+      : '<div class="errmsg" style="margin-top:12px">Seriale non trovato.</div>';
   });
-  document.getElementById('filter').addEventListener('input', e => {
-    document.getElementById('units').innerHTML = '<tr><th>Seriennummer</th><th>Produkt</th><th>Status</th><th>Ort</th><th></th></tr>';
-    renderUnits(e.target.value);
-  });
-  refresh();
+
+  window.toRepair = function (s) { Lumen.moveUnit(s, 'REPAIR', 'Banco', 'crm', 'In riparazione'); render(); };
+  window.backFloor = function (s) { Lumen.moveUnit(s, 'FLOOR', 'Vetrina A', 'crm', 'Torna in vetrina'); render(); };
+  window.addCustomer = function () {
+    const name = document.getElementById('nc-name').value.trim();
+    if (!name) return;
+    Lumen.upsertCustomer(name, document.getElementById('nc-phone').value.trim());
+    document.getElementById('nc-name').value = ''; document.getElementById('nc-phone').value = '';
+    render();
+  };
+
+  render();
 </script>
 </body>
 </html>

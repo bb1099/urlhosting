@@ -1,38 +1,37 @@
 <!doctype html>
-<html lang="de">
+<html lang="it">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#e9e9e7" />
-<title>Lumen Optik — Brillen, die im Laden liegen</title>
+<title>Ottica Lumen — Occhiali a Potenza</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 </head>
 <body>
 <div class="wrap wide">
 
   <header class="site-head">
-    <div class="logo">Lumen&nbsp;<span>Optik</span></div>
-    <nav class="site-nav"><span>Kollektion</span><span>Click&nbsp;&amp;&nbsp;Collect</span><span>Öffnungszeiten</span></nav>
+    <div class="logo">Ottica&nbsp;<span>Lumen</span></div>
+    <nav class="site-nav"><span>Collezione</span><span>Click&nbsp;&amp;&nbsp;Collect</span><span>Dove&nbsp;siamo</span></nav>
   </header>
 
   <section class="hero">
-    <div class="kicker">Optik seit 1998 · Musterstadt</div>
-    <h1>Brillen, die im Laden liegen.<br/><em>Online reserviert.</em></h1>
-    <p>Diese Seite zeigt den echten Bestand aus unserem Geschäft. Modell reservieren, vorbeikommen, an der Kasse zahlen — Anpassung und Beratung inklusive.</p>
+    <div class="kicker">Ottica dal 1998 · Potenza, Basilicata</div>
+    <h1>Occhiali che sono in negozio.<br/><em>Online, subito tuoi.</em></h1>
+    <p>Questa pagina mostra la vera disponibilità della nostra vetrina. Prenoti il modello, passa a provarlo, paga al banco — regolazione e consiglio compresi. Se un modello è esaurito, possiamo reperirlo: lo chiediamo alla nostra rete.</p>
   </section>
 
-  <div class="section-rule"><span class="t">Die Kollektion</span><span class="n" id="count-note">—</span></div>
+  <div class="section-rule"><span class="t">La collezione</span><span class="n" id="count-note">—</span></div>
   <div id="grid" class="grid"></div>
 
   <footer class="site-foot">
-    <div>Lumen Optik<br/>Musterstraße 12 · Di–Sa 10–18 Uhr</div>
-    <div style="text-align:right;max-width:280px">Demo-Shop: Bestand und Preise sind Testdaten aus dem Shopsystem des Ladens.</div>
+    <div>Ottica Lumen<br/>Via Pretoria 84, Potenza · mar–sab 9:30–13 / 16–19:30</div>
+    <div style="text-align:right;max-width:280px">Negozio dimostrativo: disponibilità e prezzi sono dati di prova del sistema del negozio.</div>
   </footer>
 </div>
 
-<!-- product detail overlay -->
 <div id="overlay" style="display:none; position:fixed; inset:0; background:rgba(22,22,26,0.4); z-index:60; padding:16px; overflow:auto">
-  <div style="max-width:480px; margin:6vh auto; background:var(--paper); border:1px solid var(--ink); padding:26px; box-shadow:14px 22px 50px rgba(22,22,26,0.25)">
+  <div style="max-width:480px; margin:6vh auto; background:var(--paper); border:1px solid var(--ink); padding:26px; box-shadow:10px 16px 40px rgba(22,22,26,0.2)">
     <div style="display:flex; justify-content:space-between; align-items:baseline">
       <h2 id="ov-kicker" style="margin:0"></h2>
       <button class="btn btn-ghost" style="padding:8px 14px" onclick="closeOv()">✕</button>
@@ -56,43 +55,61 @@
     grid.insertAdjacentHTML('beforeend',
       '<div class="tile" onclick="openProduct(\'' + esc(pk) + '\')">' +
       '<div class="art">' + frameSVG(p.shapes.lens, p.shapes.color, 140) + '</div>' +
-      '<div class="nm"><b>' + esc(p.brand) + '</b> ' + esc(p.name) + '<span>Modell ' + esc(p.model) + '</span></div>' +
+      '<div class="nm"><b>' + esc(p.brand) + '</b> ' + esc(p.name) + '<span>Modello ' + esc(p.model) + '</span></div>' +
       '<div class="foot"><span class="price">' + eur(p.retail) + '</span>' +
-      '<span class="stock-note ' + (sellable ? 'on' : 'off') + '">' + (sellable ? 'verfügbar' : 'ausverkauft') + '</span></div>' +
+      '<span class="stock-note ' + (sellable ? 'on' : 'off') + '">' + (sellable ? 'disponibile' : 'su richiesta') + '</span></div>' +
       '</div>');
   });
-  document.getElementById('count-note').textContent = products.length + ' Modelle · Live-Bestand';
+  document.getElementById('count-note').textContent = products.length + ' modelli · stock in tempo reale';
 
   window.openProduct = function (pk) {
     const p = products.find(x => x.brand + '/' + x.model === pk);
-    document.getElementById('ov-kicker').textContent = esc(p.brand);
+    document.getElementById('ov-kicker').textContent = p.brand;
     document.getElementById('ov-name').textContent = p.name + ' — ' + p.model;
     document.getElementById('ov-art').innerHTML = frameSVG(p.shapes.lens, p.shapes.color, 230);
     const rows = p.variants.map(v => {
       const vk = v.color + '/' + v.size;
       const n = stockOf(pk, vk);
-      return '<tr><td>' + esc(v.color) + ' · Größe ' + v.size + '</td>' +
-        '<td style="text-align:right" class="stock-note ' + (n ? 'on' : 'off') + '">' + (n ? n + ' im Laden' : 'ausverkauft') + '</td>' +
-        '<td style="text-align:right">' + (n ? '<button class="btn btn-primary" style="padding:11px 18px" onclick="reserve(\'' + esc(pk) + '\',\'' + esc(vk) + '\')">Reservieren</button>' : '') + '</td></tr>';
+      const action = n
+        ? '<button class="btn btn-primary" style="padding:11px 18px" onclick="reserve(\'' + esc(pk) + '\',\'' + esc(vk) + '\')">Prenota</button>'
+        : '<button class="btn" style="padding:11px 18px" onclick="requestModel(\'' + esc(pk) + '\',\'' + esc(vk) + '\')">Richiedi al negozio</button>';
+      return '<tr><td>' + esc(v.color) + ' · taglia ' + v.size + '</td>' +
+        '<td style="text-align:right" class="stock-note ' + (n ? 'on' : 'off') + '">' + (n ? n + ' in negozio' : 'esaurito') + '</td>' +
+        '<td style="text-align:right">' + action + '</td></tr>';
     }).join('');
     document.getElementById('ov-body').innerHTML =
       '<table>' + rows + '</table>' +
-      '<div class="sub" style="margin:14px 0 0"><span class="price" style="font-family:var(--serif);font-size:19px">' + eur(p.retail) + '</span> · Reservierung kostenlos &amp; unverbindlich. Wir legen die Brille für Sie zurück.</div>';
+      '<div class="sub" style="margin:14px 0 0"><span style="font-family:var(--serif);font-size:19px">' + eur(p.retail) + '</span> · prenotazione gratuita e senza impegno. Ritiro e pagamento al banco.</div>';
     document.getElementById('overlay').style.display = 'block';
   };
   window.closeOv = function () { document.getElementById('overlay').style.display = 'none'; };
 
   window.reserve = function (pk, vk) {
-    const name = prompt('Ihr Name für die Abholung:');
+    const name = prompt('Il tuo nome per il ritiro:');
     if (!name) return;
-    const r = Lumen.placeOrder(name, pk, vk, 'click-collect');
-    if (!r.ok) { alert('Leider gerade vergriffen.'); return; }
+    const phone = prompt('Telefono (opzionale):') || '';
+    const r = Lumen.placeOrder(name, pk, vk, 'click-collect', phone);
+    if (!r.ok) { alert('Purtroppo appena esaurito.'); return; }
     closeOv();
     document.querySelector('.hero').insertAdjacentHTML('afterend',
-      '<div class="card" style="text-align:center"><h2 style="margin:0 0 6px">Reserviert</h2>' +
-      '<div style="font-family:var(--serif);font-size:22px">Auftrag ' + r.order.id + '</div>' +
-      '<div class="sub" style="margin:10px auto 16px">Danke, ' + esc(name) + '. Die Brille liegt für Sie bereit — im Geschäft abholen, an der Kasse zahlen.</div>' +
-      '<button class="btn" onclick="this.closest(\'.card\').remove()">Schließen</button></div>');
+      '<div class="card" style="text-align:center"><h2 style="margin:0 0 6px">Prenotato</h2>' +
+      '<div style="font-family:var(--serif);font-size:22px">Ordine ' + r.order.id + '</div>' +
+      '<div class="sub" style="margin:10px auto 16px">Grazie, ' + esc(name) + '. Teniamo da parte il tuo modello — passa in negozio e paga al banco.</div>' +
+      '<button class="btn" onclick="this.closest(\'.card\').remove()">Chiudi</button></div>');
+  };
+
+  window.requestModel = function (pk, vk) {
+    const name = prompt('Il tuo nome:');
+    if (!name) return;
+    const phone = prompt('Telefono, così ti avvisiamo:') || '';
+    const r = Lumen.requestSourcing(name, phone, pk, vk, 'sito');
+    if (!r.ok) return;
+    closeOv();
+    document.querySelector('.hero').insertAdjacentHTML('afterend',
+      '<div class="card" style="text-align:center"><h2 style="margin:0 0 6px">Richiesta inviata</h2>' +
+      '<div style="font-family:var(--serif);font-size:22px">' + r.sourcing.id + '</div>' +
+      '<div class="sub" style="margin:10px auto 16px">Grazie, ' + esc(name) + '. Il modello non è in vetrina: lo reperiamo tramite fornitura o colleghi ottici della nostra rete e ti chiamiamo appena arriva.</div>' +
+      '<button class="btn" onclick="this.closest(\'.card\').remove()">Chiudi</button></div>');
   };
 </script>
 </body>
