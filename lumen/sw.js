@@ -1,5 +1,5 @@
 /* Lumen service worker — app shell cache, offline-first */
-const CACHE = 'lumen-v11';
+const CACHE = 'lumen-v12';
 const ASSETS = [
   '/urlhosting/lumen/', '/urlhosting/lumen/db.js', '/urlhosting/lumen/common.js',
   '/urlhosting/lumen/style.css', '/urlhosting/lumen/scan.js', '/urlhosting/lumen/icon.svg',

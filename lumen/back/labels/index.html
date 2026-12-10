@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#282a2e" />
-<title>Lumen — Etichette QR</title>
+<meta name="theme-color" content="#232428" />
+<title>Lumen — Etichette barcode</title>
 <link rel="stylesheet" href="/urlhosting/lumen/style.css" />
 <link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
 <link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
@@ -13,17 +13,17 @@
 <div class="wrap">
   <div class="top">
     <div class="logo">Lumen <span>Etichette</span></div>
-    <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · etichette QR</div>
+    <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · etichette</div>
   </div>
 
-  <h1>Etichette QR</h1>
-  <div class="sub">Seleziona le unità e stampa le etichette da applicare sulle montature. Ogni etichetta porta il QR del seriale: scannerizzato a cassa, in magazzino e in riparazione.</div>
+  <h1>Etichette barcode</h1>
+  <div class="sub">Seleziona le unità e scarica il PDF delle etichette: EAN-13 scannerizzabile + seriale. Da applicare sulle montature — a cassa basta scannerizzare l'etichetta.</div>
 
   <div class="card">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="sel-all">Tutte</button>
       <button class="btn" id="sel-none">Nessuna</button>
-      <button class="btn btn-primary" id="print">Stampa etichette</button>
+      <button class="btn btn-primary" id="print">Scarica PDF etichette</button>
     </div>
   </div>
 
@@ -35,6 +35,7 @@
 
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
+<script src="/urlhosting/lumen/pdf.js"></script>
 <script>
   function render() {
     const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
@@ -46,35 +47,14 @@
         '<br/><span style="font-size:11px;color:var(--sub)">' + esc(u.variantKey) + ' · ' + esc(u.location) + '</span></td></tr>').join('') + '</table>'
       : '<div class="sub" style="margin:0">— nessuna unità: scansiona in Count —</div>';
   }
-  document.getElementById('sel-all').onclick = () => { document.querySelectorAll('.lb').forEach(c => c.checked = true); };
-  document.getElementById('sel-none').onclick = () => { document.querySelectorAll('.lb').forEach(c => c.checked = false); };
+  document.getElementById('sel-all').onclick = () => document.querySelectorAll('.lb').forEach(c => c.checked = true);
+  document.getElementById('sel-none').onclick = () => document.querySelectorAll('.lb').forEach(c => c.checked = false);
   document.getElementById('print').onclick = () => {
     const serials = [...document.querySelectorAll('.lb:checked')].map(c => c.value);
     if (!serials.length) { alert('Nessuna etichetta selezionata.'); return; }
     const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
-    const w = window.open('', '_blank');
-    let cells = '';
-    serials.forEach(s => {
-      const u = d.units.find(x => x.serial === s);
-      cells += '<div class="label"><div id="q_' + s.replace(/-/g, '') + '"></div>' +
-        '<div class="ser">' + s + '</div><div class="pr">' + esc(u.productKey.replace('/', ' ')) + ' · ' + esc(u.variantKey) + '</div></div>';
-    });
-    var qscript = '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>';
-    w.document.write('<html><head><title>Etichette Lumen</title><style>' +
-      'body{font-family:Helvetica,Arial,sans-serif;margin:0;padding:8px}' +
-      '.sheet{display:flex;flex-wrap:wrap}' +
-      '.label{width:150px;height:130px;border:1px dashed #999;margin:4px;padding:8px;text-align:center;page-break-inside:avoid}' +
-      '.ser{font-family:monospace;font-weight:700;font-size:12px;margin-top:4px}' +
-      '.pr{font-size:8px;color:#555;margin-top:2px}' +
-      '@media print{.label{border-color:#000}}' +
-      '</style></head><body><div class="sheet">' + cells + '</div>' + qscript +
-      '<script>' +
-      'var SERIALS = ' + JSON.stringify(serials) + ';' +
-      'function gen(){SERIALS.forEach(function(s){var el=document.getElementById("q_"+s.replace(/-/g,""));if(el&&window.QRCode){new QRCode(el,{text:s,width:62,height:62});el.style.margin="0 auto";}});}' +
-      'function go(){gen();window.print();}' +
-      'if(window.QRCode){go();}else{window.addEventListener("load",function(){setTimeout(go,300);});}' +
-      '<\/script></body></html>');
-    w.document.close();
+    const units = d.units.filter(u => serials.includes(u.serial));
+    LumenPDF.download(LumenPDF.unitsLabelsDoc(units), 'lumen-etichette.pdf');
   };
   render();
 </script>

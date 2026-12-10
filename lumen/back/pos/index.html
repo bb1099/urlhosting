@@ -71,8 +71,14 @@
   document.getElementById('scan').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const msg = document.getElementById('scan-msg');
-    const u = Lumen.findUnit(e.target.value);
-    if (!u) { msg.innerHTML = '<div class="errmsg">✗ Seriale non trovato.</div>'; return; }
+    let code = e.target.value.trim();
+    let u = Lumen.findUnit(code);
+    if (!u) {
+      // product barcode (EAN-13) → pick a sellable unit of that variant
+      const m = Lumen.findProductByUPC(code);
+      if (m) u = Lumen.sellableUnits(m.product.brand + '/' + m.product.model, m.variant.color + '/' + m.variant.size)[0] || null;
+    }
+    if (!u) { msg.innerHTML = '<div class="errmsg">✗ Seriale o barcode non trovato.</div>'; return; }
     if (u.status !== 'FLOOR' && u.status !== 'RESERVED') {
       msg.innerHTML = '<div class="errmsg">✗ Non vendibile: stato ' + u.status + '.</div>'; return;
     }

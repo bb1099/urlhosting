@@ -16,20 +16,21 @@
     <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · consegne</div>
   </div>
 
-  <h1>Fogli barcode</h1>
-  <div class="sub">Per ogni consegna attesa: un PDF con un barcode EAN-13 per unità in arrivo. Stampa, scannerizza con Count — l'unità entra a sistema con il fornitore collegato.</div>
-
-  <div id="list"></div>
+  <h1>Barcode consegne</h1>
+  <div class="sub">Ogni consegna diventa un PDF: protocollo per il corriere + un barcode EAN-13 per ogni unità in arrivo. Stampa, scannerizza in Count, l'unità entra a sistema.</div>
 
   <div class="card">
-    <h2>Come si usa</h2>
-    <table>
-      <tr><td><b>1</b></td><td>Gestione → apri un ordine fornitore.</td></tr>
-      <tr><td><b>2</b></td><td>Qui: Scarica PDF → stampa il foglio.</td></tr>
-      <tr><td><b>3</b></td><td>Count → 📷 Fotocamera → scannerizza il barcode: l'unità nasce collegata alla consegna.</td></tr>
-      <tr><td><b>4</b></td><td>Sito al PC: la merce appare in vetrina appena scannerizzata (stesso browser).</td></tr>
-    </table>
+    <h2>Batch demo</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="batch(12)">Batch piccolo (12 unità)</button>
+      <button class="btn" onclick="batch(24)">Batch medio (24 unità)</button>
+      <button class="btn" onclick="batch(48)">Batch grande (48 unità)</button>
+      <button class="btn btn-ghost" onclick="catalogSheet()">Foglio catalogo (tutti i barcode)</button>
+    </div>
+    <div class="sub" style="margin:10px 0 0">Il batch crea una consegna simulata da più varianti — come arrivo di camion — e scarica subito il PDF con protocollo.</div>
   </div>
+
+  <div id="list"></div>
 </div>
 
 <script src="/urlhosting/lumen/db.js"></script>
@@ -38,20 +39,48 @@
 <script>
   function render() {
     const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
-    const docs = d.deliveries.filter(x => x.status === 'EXPECTED' || x.lines.some(l => (l.received || 0) < l.qty));
+    const docs = d.deliveries.filter(x => x.lines.some(l => (l.received || 0) < l.qty));
     document.getElementById('list').innerHTML = docs.length
       ? docs.map(x => '<div class="card"><h2>' + esc(x.supplierName) + ' · ' + x.id + '</h2>' +
         '<table>' + x.lines.map(l => '<tr><td>' + esc(l.productKey.replace('/', ' ')) + ' · ' + esc(l.variantKey) + '</td>' +
         '<td style="text-align:right">' + (l.received || 0) + '/' + l.qty + '</td></tr>').join('') + '</table>' +
-        '<button class="btn btn-primary" style="margin-top:12px" onclick="sheet(\'' + x.id + '\')">Scarica PDF barcode</button></div>').join('')
-      : '<div class="card"><div class="sub" style="margin:0">— nessuna consegna attesa: apri un ordine fornitore in Gestione —</div></div>';
+        '<button class="btn btn-primary" style="margin-top:12px" onclick="sheet(\'' + x.id + '\')">PDF: protocollo + barcode</button></div>').join('')
+      : '<div class="card"><div class="sub" style="margin:0">— nessuna consegna attesa: apri un batch o un ordine fornitore —</div></div>';
   }
+
   window.sheet = function (id) {
-    const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
-    const del = d.deliveries.find(x => x.id === id);
+    const del = JSON.parse(localStorage.getItem('lumen_db_v2')).deliveries.find(x => x.id === id);
     if (!del) return;
-    LumenPDF.download(LumenPDF.deliverySheet(del), 'lumen-barcode-' + del.id + '.pdf');
+    LumenPDF.download(LumenPDF.deliveryDoc(del), 'lumen-consegna-' + del.id + '.pdf');
   };
+
+  window.catalogSheet = function () {
+    LumenPDF.download(LumenPDF.catalogDoc(Lumen.products()), 'lumen-catalogo-barcode.pdf');
+  };
+
+  window.batch = function (n) {
+    const products = Lumen.products();
+    const sup = Lumen.partners().filter(p => p.kind === 'supplier');
+    const lines = [];
+    let left = n;
+    const pool = [];
+    products.forEach(p => p.variants.forEach(v => pool.push({ productKey: p.brand + '/' + p.model, variantKey: v.color + '/' + v.size, upc: v.upc })));
+    // deterministic-ish spread: round-robin over the pool until quota filled
+    let i = 0;
+    while (left > 0) {
+      const v = pool[i % pool.length];
+      const qty = Math.min(left, 1 + (i % 3));
+      const existing = lines.find(l => l.productKey === v.productKey && l.variantKey === v.variantKey);
+      if (existing) existing.qty += qty; else lines.push({ productKey: v.productKey, variantKey: v.variantKey, upc: v.upc, qty });
+      left -= qty; i++;
+    }
+    const supPick = sup[Math.floor(Math.random() * sup.length)];
+    const r = Lumen.createDelivery(supPick.id, lines);
+    if (!r.ok) { alert('Batch non creato.'); return; }
+    render();
+    LumenPDF.download(LumenPDF.deliveryDoc(r.delivery), 'lumen-consegna-' + r.delivery.id + '.pdf');
+  };
+
   render();
 </script>
 <script>
