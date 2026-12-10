@@ -14,13 +14,12 @@
 
   <header class="site-head">
     <div class="logo">Ottica&nbsp;<span>Lumen</span></div>
-    <nav class="site-nav"><span>Collezione</span><span>Click&nbsp;&amp;&nbsp;Collect</span><span>Dove&nbsp;siamo</span></nav>
+    <nav class="site-nav"><span>Collezione</span><span>Click&nbsp;&amp;&nbsp;Collect</span><a href="/urlhosting/lumen/site/account.html" id="nav-acc">Accedi</a></nav>
   </header>
 
-  <section class="hero">
-    <div class="kicker">Ottica dal 1998 · Potenza, Basilicata</div>
-    <h1>Occhiali che sono in negozio.<br/><em>Online, subito tuoi.</em></h1>
-    <p>Questa pagina mostra la vera disponibilità della nostra vetrina. Prenoti il modello, passa a provarlo, paga al banco — regolazione e consiglio compresi. Se un modello è esaurito, possiamo reperirlo: lo chiediamo alla nostra rete.</p>
+  <section class="hero" style="padding:34px 0 18px">
+    <h1>Occhiali che sono in negozio. Online, subito tuoi.</h1>
+    <p>Stock reale della vetrina — prenoti, provi, paghi al banco. Esaurito? Lo reperiamo dalla nostra rete.</p>
   </section>
 
   <div class="section-rule"><span class="t">La collezione</span><span class="n" id="count-note">—</span></div>
@@ -47,6 +46,8 @@
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
 <script>
+  const sess0 = Lumen.sessionCustomer();
+  if (sess0) { const na = document.getElementById('nav-acc'); na.textContent = sess0.name.split(' ')[0]; na.href = '/urlhosting/lumen/site/account.html'; }
   const products = Lumen.products();
   const stockOf = (pk, vk) => Lumen.sellableUnits(pk, vk).length;
 
@@ -87,9 +88,10 @@
   window.closeOv = function () { document.getElementById('overlay').style.display = 'none'; };
 
   window.reserve = function (pk, vk) {
-    const name = prompt('Il tuo nome per il ritiro:');
+    const sess = Lumen.sessionCustomer();
+    const name = sess ? sess.name : prompt('Il tuo nome per il ritiro:');
     if (!name) return;
-    const phone = prompt('Telefono (opzionale):') || '';
+    const phone = sess ? (sess.phone || '') : (prompt('Telefono (opzionale):') || '');
     const r = Lumen.placeOrder(name, pk, vk, 'click-collect', phone);
     if (!r.ok) { alert('Purtroppo appena esaurito.'); return; }
     closeOv();
@@ -101,9 +103,10 @@
   };
 
   window.requestModel = function (pk, vk) {
-    const name = prompt('Il tuo nome:');
+    const sess = Lumen.sessionCustomer();
+    const name = sess ? sess.name : prompt('Il tuo nome:');
     if (!name) return;
-    const phone = prompt('Telefono, così ti avvisiamo:') || '';
+    const phone = sess ? (sess.phone || '') : (prompt('Telefono, così ti avvisiamo:') || '');
     const r = Lumen.requestSourcing(name, phone, pk, vk, 'sito');
     if (!r.ok) return;
     closeOv();

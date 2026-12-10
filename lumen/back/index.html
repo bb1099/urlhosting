@@ -45,6 +45,7 @@
     <h2>Piattaforme</h2>
     <a class="door" href="/urlhosting/lumen/back/pos/"><b>POS — cassa</b><span class="d">Scansiona il QR → carrello → scontrino. Per il banco, con scelta del cliente dall'anagrafica.</span><span class="meta">venditore</span></a>
     <a class="door" href="/urlhosting/lumen/back/crm/"><b>CRM — magazzino &amp; clienti</b><span class="d">Unità con stato e posizione, tracciabilità completa, anagrafica clienti, riparazioni.</span><span class="meta">titolare</span></a>
+    <a class="door" href="/urlhosting/lumen/back/barcodes/"><b>Barcode — PDF consegne</b><span class="d">Fogli barcode EAN-13 per le consegne in arrivo: scarica il PDF, stampa, scannerizza.</span><span class="meta">ricezione</span></a>
     <a class="door" href="/urlhosting/lumen/back/labels/"><b>Etichette — stampa QR</b><span class="d">Seleziona le unità e stampa le etichette QR da applicare sulle montature.</span><span class="meta">etichettatura</span></a>
     <a class="door" href="/urlhosting/lumen/back/count/"><b>Count — inventario &amp; ricezione</b><span class="d">UPC del produttore → dati prodotto → unità con QR. Riconosce le consegne attese.</span><span class="meta">merce in arrivo</span></a>
     <a class="door" href="/urlhosting/lumen/site/"><b>Sito — pubblico</b><span class="d">La pagina dei clienti: collezione dalla stessa base dati, stock vivo, prenotazioni e richieste.</span><span class="meta">vista esterna</span></a>
@@ -71,6 +72,7 @@
 
 <script src="/urlhosting/lumen/db.js"></script>
 <script src="/urlhosting/lumen/common.js"></script>
+<script src="/urlhosting/lumen/pdf.js"></script>
 <script>
   if (!JSON.parse(localStorage.getItem('lumen_db_v2') || 'null')) { Lumen.reset(); }
 
@@ -89,8 +91,10 @@
         '<tr><td><span class="tag">' + x.id + '</span></td><td>' + esc(x.supplierName) +
         '<br/><span style="font-size:12px;color:var(--sub)">' + x.lines.map(l => esc(l.variantKey) + ' ×' + l.qty).join(', ') + '</span></td>' +
         '<td style="text-align:right">' + (x.status === 'EXPECTED'
-          ? '<span class="stock-note on">' + x.lines.reduce((n,l)=>n+(l.received||0),0) + '/' + x.lines.reduce((n,l)=>n+l.qty,0) + ' ricevute</span>'
-          : '<span class="stock-note off">ricevuta</span>') + '</td></tr>').join('') + '</table>'
+          ? '<span class="stock-note on">' + x.lines.reduce((n,l)=>n+(l.received||0),0) + '/' + x.lines.reduce((n,l)=>n+l.qty,0) + ' ricevute</span> '
+          : '<span class="stock-note off">ricevuta</span> ') +
+        (x.lines.some(l => (l.received||0) < l.qty) ? '<button class="btn" style="padding:7px 12px;font-size:11px;margin-left:8px" onclick="pdfSheet(\'' + x.id + '\')">PDF</button>' : '') +
+        '</td></tr>').join('') + '</table>'
       : '<div class="sub" style="margin:0">— nessuna consegna in arrivo —</div>';
 
     const sup = document.getElementById('dl-sup');
@@ -139,6 +143,10 @@
     render();
   };
   window.arrange = function (sid, pid) { Lumen.arrangeSourcing(sid, pid); render(); };
+  window.pdfSheet = function (id) {
+    const del = JSON.parse(localStorage.getItem('lumen_db_v2')).deliveries.find(x => x.id === id);
+    if (del) LumenPDF.download(LumenPDF.deliverySheet(del), 'lumen-barcode-' + del.id + '.pdf');
+  };
   window.backup = function () {
     const blob = new Blob([Lumen.exportJSON()], { type: 'application/json' });
     const a = document.createElement('a');

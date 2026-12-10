@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#232428" />
+<title>Ottica Lumen — Il mio account</title>
+<link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
+</head>
+<body class="dark">
+<div class="wrap wide">
+
+  <header class="site-head">
+    <div class="logo">Ottica&nbsp;<span>Lumen</span></div>
+    <nav class="site-nav"><a href="/urlhosting/lumen/site/">Collezione</a><span>Account</span></nav>
+  </header>
+
+  <section class="hero" style="padding:40px 0 20px">
+    <div class="kicker">Area clienti</div>
+    <h1 id="page-title">Il mio account</h1>
+  </section>
+
+  <div id="auth" class="card" style="max-width:420px">
+    <h2>Accedi o registrati</h2>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <input id="li-email" type="email" placeholder="Email" />
+      <input id="li-pass" type="password" placeholder="Password" />
+      <button class="btn btn-primary btn-big" onclick="doLogin()">Accedi</button>
+      <div class="sub" style="margin:4px 0;text-align:center">oppure</div>
+      <input id="rg-name" placeholder="Nome e cognome" />
+      <input id="rg-email" type="email" placeholder="Email" />
+      <input id="rg-phone" placeholder="Telefono" />
+      <input id="rg-pass" type="password" placeholder="Password (min. 4)" />
+      <button class="btn btn-big" onclick="doRegister()">Crea account</button>
+    </div>
+    <div id="auth-msg"></div>
+  </div>
+
+  <div id="account" style="display:none">
+    <div class="card" style="max-width:420px">
+      <h2 id="acc-name"></h2>
+      <div class="sub" style="margin:0" id="acc-meta"></div>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="doLogout()">Esci</button>
+    </div>
+    <div class="card">
+      <h2>Prenotazioni Click &amp; Collect</h2>
+      <div id="acc-orders"></div>
+    </div>
+    <div class="card">
+      <h2>Acquisti</h2>
+      <div id="acc-purchases"></div>
+    </div>
+    <div class="card">
+      <h2>Richieste di reperimento</h2>
+      <div id="acc-sourcing"></div>
+    </div>
+  </div>
+
+  <footer class="site-foot">
+    <div>Ottica Lumen<br/>Via Pretoria 84, Potenza</div>
+    <div style="text-align:right;max-width:280px">Account dimostrativo: dati solo su questo dispositivo.</div>
+  </footer>
+</div>
+
+<script src="/urlhosting/lumen/db.js"></script>
+<script src="/urlhosting/lumen/common.js"></script>
+<script>
+  const statusLabel = { OPEN: 'in attesa di ritiro', FULFILLED: 'ritirato' };
+
+  function render() {
+    const c = Lumen.sessionCustomer();
+    document.getElementById('auth').style.display = c ? 'none' : 'block';
+    document.getElementById('account').style.display = c ? 'block' : 'none';
+    if (!c) return;
+    const h = Lumen.customerHistory(c.id);
+    document.getElementById('acc-name').textContent = c.name;
+    document.getElementById('acc-meta').textContent = (c.email || '') + (c.phone ? ' · ' + c.phone : '');
+    document.getElementById('acc-orders').innerHTML = h.orders.length
+      ? '<table>' + h.orders.map(o =>
+        '<tr><td><span class="tag">' + o.id + '</span></td><td>' + esc(o.productKey.replace('/', ' ')) +
+        '<br/><span style="font-size:11px;color:var(--sub)">' + esc(o.variantKey) + '</span></td>' +
+        '<td style="text-align:right">' + statusPill(o.status === 'OPEN' ? 'RESERVED' : 'SOLD') +
+        '<br/><span style="font-size:11px;color:var(--sub)">' + (statusLabel[o.status] || o.status) + '</span></td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— nessuna prenotazione —</div>';
+    document.getElementById('acc-purchases').innerHTML = h.receipts.length
+      ? '<table>' + h.receipts.map(r =>
+        '<tr><td><span class="tag">' + r.serial + '</span></td><td>' + esc(r.productKey.replace('/', ' ')) +
+        '<br/><span style="font-size:11px;color:var(--sub)">' + esc(r.variantKey) + '</span></td>' +
+        '<td style="text-align:right;font-size:12px;color:var(--sub)">' + (r.when || '').slice(0, 10) + '</td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— nessun acquisto —</div>';
+    document.getElementById('acc-sourcing').innerHTML = h.sourcing.length
+      ? '<table>' + h.sourcing.map(s2 =>
+        '<tr><td><span class="tag">' + s2.id + '</span></td><td>' + esc(s2.productKey.replace('/', ' ')) +
+        '<br/><span style="font-size:11px;color:var(--sub)">' + esc(s2.variantKey) + '</span></td>' +
+        '<td style="text-align:right"><span class="stock-note ' + (s2.status === 'OPEN' ? 'off' : 'on') + '">' +
+        (s2.status === 'OPEN' ? 'in ricerca' : 'affidata a ' + esc(s2.channelName || '')) + '</span></td></tr>').join('') + '</table>'
+      : '<div class="sub" style="margin:0">— nessuna richiesta —</div>';
+  }
+
+  window.doLogin = function () {
+    const r = Lumen.loginCustomer(document.getElementById('li-email').value, document.getElementById('li-pass').value);
+    document.getElementById('auth-msg').innerHTML = r.ok ? '' : '<div class="errmsg" style="margin-top:10px">Email o password errati.</div>';
+    render();
+  };
+  window.doRegister = function () {
+    const r = Lumen.registerCustomer(
+      document.getElementById('rg-name').value,
+      document.getElementById('rg-email').value,
+      document.getElementById('rg-pass').value,
+      document.getElementById('rg-phone').value);
+    document.getElementById('auth-msg').innerHTML =
+      r.ok ? '' : '<div class="errmsg" style="margin-top:10px">' +
+      (r.reason === 'EMAIL_TAKEN' ? 'Email già registrata: accedi.' : 'Compila nome, email e password (min. 4).') + '</div>';
+    render();
+  };
+  window.doLogout = function () { Lumen.logoutCustomer(); render(); };
+  render();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
+</script>
+</body>
+</html>

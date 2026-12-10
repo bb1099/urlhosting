@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#232428" />
+<title>Lumen — Barcode consegne</title>
+<link rel="stylesheet" href="/urlhosting/lumen/style.css" />
+<link rel="manifest" href="/urlhosting/lumen/manifest.webmanifest" />
+<link rel="icon" href="/urlhosting/lumen/icon.svg" type="image/svg+xml" />
+</head>
+<body class="dark">
+<div class="wrap">
+  <div class="top">
+    <div class="logo">Lumen <span>Barcode</span></div>
+    <div class="where"><a href="/urlhosting/lumen/back/">Gestione</a> · consegne</div>
+  </div>
+
+  <h1>Fogli barcode</h1>
+  <div class="sub">Per ogni consegna attesa: un PDF con un barcode EAN-13 per unità in arrivo. Stampa, scannerizza con Count — l'unità entra a sistema con il fornitore collegato.</div>
+
+  <div id="list"></div>
+
+  <div class="card">
+    <h2>Come si usa</h2>
+    <table>
+      <tr><td><b>1</b></td><td>Gestione → apri un ordine fornitore.</td></tr>
+      <tr><td><b>2</b></td><td>Qui: Scarica PDF → stampa il foglio.</td></tr>
+      <tr><td><b>3</b></td><td>Count → 📷 Fotocamera → scannerizza il barcode: l'unità nasce collegata alla consegna.</td></tr>
+      <tr><td><b>4</b></td><td>Sito al PC: la merce appare in vetrina appena scannerizzata (stesso browser).</td></tr>
+    </table>
+  </div>
+</div>
+
+<script src="/urlhosting/lumen/db.js"></script>
+<script src="/urlhosting/lumen/common.js"></script>
+<script src="/urlhosting/lumen/pdf.js"></script>
+<script>
+  function render() {
+    const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
+    const docs = d.deliveries.filter(x => x.status === 'EXPECTED' || x.lines.some(l => (l.received || 0) < l.qty));
+    document.getElementById('list').innerHTML = docs.length
+      ? docs.map(x => '<div class="card"><h2>' + esc(x.supplierName) + ' · ' + x.id + '</h2>' +
+        '<table>' + x.lines.map(l => '<tr><td>' + esc(l.productKey.replace('/', ' ')) + ' · ' + esc(l.variantKey) + '</td>' +
+        '<td style="text-align:right">' + (l.received || 0) + '/' + l.qty + '</td></tr>').join('') + '</table>' +
+        '<button class="btn btn-primary" style="margin-top:12px" onclick="sheet(\'' + x.id + '\')">Scarica PDF barcode</button></div>').join('')
+      : '<div class="card"><div class="sub" style="margin:0">— nessuna consegna attesa: apri un ordine fornitore in Gestione —</div></div>';
+  }
+  window.sheet = function (id) {
+    const d = JSON.parse(localStorage.getItem('lumen_db_v2'));
+    const del = d.deliveries.find(x => x.id === id);
+    if (!del) return;
+    LumenPDF.download(LumenPDF.deliverySheet(del), 'lumen-barcode-' + del.id + '.pdf');
+  };
+  render();
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/urlhosting/lumen/sw.js').catch(function(){});
+</script>
+</body>
+</html>

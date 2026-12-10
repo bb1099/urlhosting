@@ -1,12 +1,12 @@
 /* Lumen service worker — app shell cache, offline-first */
-const CACHE = 'lumen-v10';
+const CACHE = 'lumen-v11';
 const ASSETS = [
   '/urlhosting/lumen/', '/urlhosting/lumen/db.js', '/urlhosting/lumen/common.js',
   '/urlhosting/lumen/style.css', '/urlhosting/lumen/scan.js', '/urlhosting/lumen/icon.svg',
   '/urlhosting/lumen/manifest.webmanifest',
   '/urlhosting/lumen/site/', '/urlhosting/lumen/back/',
   '/urlhosting/lumen/back/count/', '/urlhosting/lumen/back/crm/', '/urlhosting/lumen/back/pos/',
-  '/urlhosting/lumen/back/labels/'
+  '/urlhosting/lumen/back/labels/', '/urlhosting/lumen/back/barcodes/', '/urlhosting/lumen/site/account.html', '/urlhosting/lumen/pdf.js'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
