@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>bBENCH master</title>
+<title>bBENCH — audio angel</title>
 <style>
 :root{--bg:#141210;--panel:#1d1916;--line:#2c2620;--txt:#e8e2da;--dim:#8a8178;--acc:#f0704d;--mono:'SF Mono',Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -14,83 +14,52 @@ h1 .mark{color:var(--acc);font-family:Georgia,serif;font-weight:700;display:inli
 #drop{border:1px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--dim);margin:0 0 12px;transition:all .15s}
 #drop.over{border-color:var(--acc);color:var(--acc)}
 #drop.has{border-style:solid;border-color:var(--line);color:var(--txt)}
-#statusBar{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0;flex-wrap:wrap}
-#state{font-size:12px;font-weight:600;letter-spacing:.08em;padding:4px 12px;border-radius:5px;background:var(--line);color:var(--dim)}
-#state.on{background:var(--acc);color:#141210}
-#chain{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-.stage{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
-.stage.on{color:var(--acc);border-color:var(--acc)}
-#hint{font-family:var(--mono);font-size:10px;color:var(--dim)}
-#panel{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;margin:12px 0;max-width:760px}
-.row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px}
-.row label{color:var(--dim);font-size:11px;white-space:nowrap}
-.row .val{font-family:var(--mono);font-size:11px;color:var(--txt);min-width:52px;text-align:right}
-input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:3px;background:var(--line);border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--acc);cursor:pointer}
-input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--acc);border:none;cursor:pointer}
-#transport{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+#row{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;flex-wrap:wrap}
+#angel{display:flex;align-items:center;gap:10px}
+#switch{width:52px;height:28px;border-radius:14px;background:var(--line);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s}
+#knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:all .15s}
+#switch.on{background:var(--acc);border-color:var(--acc)}
+#switch.on #knob{left:26px;background:#141210}
+#lbl{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--dim)}
+#lbl.on{color:var(--acc)}
 button.big{background:var(--acc);border:none;color:#141210;font-weight:600;border-radius:6px;padding:8px 18px;cursor:pointer;font-family:inherit;font-size:13px}
 button.big:disabled{opacity:.4;cursor:default}
-button.ghost{background:none;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:12px}
-button.ghost.sel{border-color:var(--acc);color:var(--acc)}
-button.ghost:disabled{opacity:.35;cursor:default}
+#status{font-size:11px;color:var(--dim);font-family:var(--mono);margin-left:auto}
 #waveWrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
 #wave{width:100%;height:110px;display:block}
 .legend{font-size:10px;font-family:var(--mono);color:var(--dim);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin:0 4px 0 12px}
 #readout{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.8;white-space:pre-wrap;margin-top:8px}
 #readout b{color:var(--acc);font-weight:400}
-#bar{height:3px;background:var(--line);border-radius:2px;margin-top:8px;display:none}
-#barF{height:100%;background:var(--acc);border-radius:2px;width:0%}
 </style>
 </head>
 <body>
-<h1><span class="mark">b</span>bBENCH master <span style="color:var(--dim);font-weight:400;font-size:11px">bSIG — mix bus / master chain</span></h1>
-<div class="sub">Drop a master below. The chain runs: dynamic EQ → glue → saturation → mono-clamp + width → limiter → loudness target. Stages light up when engaged. A/B is always the two buttons.</div>
+<h1><span class="mark">b</span>bBENCH <span style="color:var(--dim);font-weight:400;font-size:11px">the audio angel — drop a master, one switch</span></h1>
+<div class="sub">Drop any master. The angel does the full bSIG chain automatically: dynamic EQ → glue → saturation → mono-clamp below 150 Hz → true-peak limiter at -1 dBTP → -14 LUFS streaming target. One switch, no knobs. Off = the original untouched.</div>
 
-<div id="drop">drop your master here (from your Music folder)</div>
+<div id="drop">drop your master here</div>
 
-<div id="statusBar">
-  <span id="state">NO TRACK</span>
-  <span id="hint">drop a master above</span>
-  <div id="chain">
-    <span class="stage" id="stDq">dyn eq</span>
-    <span class="stage" id="stGlue">glue</span>
-    <span class="stage on" id="stSat">sat</span>
-    <span class="stage on" id="stMono">mono&lt;150</span>
-    <span class="stage" id="stW">width</span>
-    <span class="stage on" id="stLim">limiter</span>
-    <span class="stage on" id="stNorm">target lufs</span>
+<div id="row">
+  <div id="angel">
+    <div id="switch"><div id="knob"></div></div>
+    <span id="lbl">ANGEL OFF</span>
   </div>
-</div>
-<div id="bar"><div id="barF"></div></div>
-
-<div id="panel">
-  <div class="row"><label>target lufs</label><input type="range" id="sigLufs" min="-16" max="-9" step="0.5" value="-14"><span class="val" id="sigLufsV">-14</span></div>
-  <div class="row"><label>dyn eq depth</label><input type="range" id="sigDq" min="0" max="6" value="3"><span class="val" id="sigDqV">3dB</span></div>
-  <div class="row"><label>glue</label><input type="range" id="sigGlue" min="0" max="6" value="2"><span class="val" id="sigGlueV">2dB</span></div>
-  <div class="row"><label>width</label><input type="range" id="sigW" min="0" max="150" value="100"><span class="val" id="sigWV">100%</span></div>
-  <div class="row"><label>ceiling</label><input type="range" id="sigCei" min="-2" max="0" step="0.1" value="-1"><span class="val" id="sigCeiV">-1dBTP</span></div>
-  <div class="row"><label></label><button class="ghost" id="reset" style="max-width:120px">reset defaults</button></div>
-</div>
-
-<div id="transport">
   <button class="big" id="play" disabled>Play</button>
-  <button class="ghost sel" id="btnA">A · original</button>
-  <button class="ghost" id="btnB" disabled>B · processed</button>
+  <span id="status"></span>
 </div>
 
 <div id="waveWrap">
   <canvas id="wave"></canvas>
-  <div class="legend">input<i style="background:#8a8178"></i>processed<i style="background:#f0704d"></i></div>
+  <div class="legend">input<i style="background:#8a8178"></i>angel output<i style="background:#f0704d"></i></div>
 </div>
 
-<div id="readout">Drop a master to see the measurement.</div>
+<div id="readout">Drop a master to begin.</div>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-let ctx = null, orig = null, proc = null, srcNode = null, playing = false, playT0 = 0, pauseT = 0, curAB = "A", bReady = false;
+let ctx = null, orig = null, proc = null, srcNode = null, playing = false, playT0 = 0, pauseT = 0;
+let angelOn = false, procReady = false, renderId = 0;
 
 const NB = 8;
 const FREQS = [];
@@ -104,12 +73,9 @@ function bqRun(f, x){
   f.x2=f.x1; f.x1=x; f.y2=f.y1; f.y1=y; return y;
 }
 function onePole(f, sr){ return { v:0, g: 1-Math.exp(-2*Math.PI*f/sr) }; }
-const DEFAULTS = { sigLufs:-14, sigDq:3, sigGlue:2, sigW:100, sigCei:-1 };
 
-function params(){
-  return { lufs:+$("sigLufs").value, dq:+$("sigDq").value, glue:+$("sigGlue").value,
-           w:+$("sigW").value, cei:+$("sigCei").value };
-}
+// fixed angel settings: the spec defaults
+const ANGEL = { dq: 3, glue: 2, w: 100, cei: -1, lufs: -14 };
 
 function renderAsync(srcBuf, P, onProg){
   return new Promise((resolve)=>{
@@ -131,7 +97,6 @@ function renderAsync(srcBuf, P, onProg){
     let li = 0, limEnv = 0;
     const ceil = Math.pow(10, P.cei/20);
     const wG = P.w/100;
-    const dqOn = P.dq > 0, glueOn = P.glue > 0;
     const CH = Math.floor(sr*2);
     let n = 0;
     function step(){
@@ -146,7 +111,7 @@ function renderAsync(srcBuf, P, onProg){
           envF[b] = a > envF[b] ? a : envF[b]*fastA;
           envS[b] = envS[b]*slowA + a*(1-slowA);
           let g = 1;
-          if(dqOn && envF[b] > envS[b]*1.4 && envS[b] > 1e-7){
+          if(envF[b] > envS[b]*1.4 && envS[b] > 1e-7){
             g = dqG + (1-dqG)*Math.min(1, 1.4/(envF[b]/envS[b]));
           }
           yl += vl*g; yr += vr*g;
@@ -158,12 +123,10 @@ function renderAsync(srcBuf, P, onProg){
         const midM = (hiYL + hiYR)*0.5, midS = (hiYR - hiYL)*0.5;
         yl = lowM + midM + midS*wG;
         yr = lowM + midM - midS*wG;
-        if(glueOn){
-          const over = Math.max(Math.abs(yl), Math.abs(yr))/glueThr;
-          const target = over > 1 ? 1/Math.pow(over, glueExp) : 1;
-          gr = gr*0.9995 + target*0.0005;
-          yl *= gr; yr *= gr;
-        }
+        const over = Math.max(Math.abs(yl), Math.abs(yr))/glueThr;
+        const target = over > 1 ? 1/Math.pow(over, glueExp) : 1;
+        gr = gr*0.9995 + target*0.0005;
+        yl *= gr; yr *= gr;
         const k = 1.4; yl = Math.tanh(yl*k)/k*1.02; yr = Math.tanh(yr*k)/k*1.02;
         const p = Math.max(Math.abs(yl), Math.abs(yr));
         limEnv = p > limEnv ? p : limEnv*0.9999;
@@ -196,106 +159,53 @@ function renderAsync(srcBuf, P, onProg){
   });
 }
 
-function measure(buf){
-  const N = buf.length, L = buf.getChannelData(0), R = buf.numberOfChannels>1?buf.getChannelData(1):L;
-  const sr = ctx.sampleRate;
-  const fastA = Math.exp(-1/(sr*0.005)), slowA = Math.exp(-1/(sr*0.120));
-  const bands = [[100,250],[350,600],[800,2000],[3000,8000]];
-  const res = bands.map(([lo,hi]) => {
-    const f1 = bqBand((lo*hi)**0.5, 0.9, sr), f2 = bqBand((lo*hi)**0.5, 0.9, sr);
-    let ef=0, es=0, diffuse=0, total=0;
-    for(let n=0;n<N;n+=4){
-      const v = Math.abs(bqRun(f2, bqRun(f1, (L[n]+R[n])*0.5)));
-      ef = v>ef? v : ef*fastA; es = es*slowA + v*(1-slowA);
-      if(es>1e-7){ total += es; diffuse += Math.max(0, es-ef); }
-    }
-    return { name: lo+"-"+hi+"Hz", share: total>0 ? diffuse/total : 0 };
-  });
-  let sE=0, mE=0;
-  for(let n=0;n<N;n+=8){
-    const m=(L[n]+R[n])*0.5, s=(R[n]-L[n])*0.5;
-    mE += m*m; sE += s*s;
-  }
-  return { res, sideLow: Math.sqrt(sE)/(Math.sqrt(mE)+1e-9) };
-}
+function setStatus(t){ $("status").textContent = t; }
 
-function setState(txt, on){ const s=$("state"); s.textContent = txt; s.classList.toggle("on", !!on); }
-function setHint(t){ $("hint").textContent = t; }
-function updateStages(){
-  const P = params();
-  $("stDq").classList.toggle("on", P.dq > 0);
-  $("stGlue").classList.toggle("on", P.glue > 0);
-  $("stW").classList.toggle("on", P.w !== 100);
-}
-function updateAB(){
-  $("btnA").classList.toggle("sel", curAB==="A");
-  $("btnB").classList.toggle("sel", curAB==="B");
-  $("btnB").disabled = !bReady;
-}
-function stopPlayback(){
-  if(playing){ try{srcNode.stop()}catch(e){} playing=false; $("play").textContent="Play"; }
-}
-
-const fmts = { sigLufs:v=>v, sigDq:v=>v+"dB", sigGlue:v=>v+"dB", sigW:v=>v+"%", sigCei:v=>v+"dBTP" };
-for(const id in fmts){ $(id).addEventListener("input", e=>{ $(id+"V").textContent = fmts[id](+e.target.value); updateStages(); schedule(); }); }
-$("reset").addEventListener("click", ()=>{
-  for(const id in DEFAULTS){ $(id).value = DEFAULTS[id]; $(id+"V").textContent = fmts[id](DEFAULTS[id]); }
-  updateStages(); schedule();
-});
-
-let timer = null, renderId = 0;
-function schedule(){
-  if(!orig) return;
-  clearTimeout(timer);
-  bReady = false; updateAB();
-  setState("RENDERING", true); setHint("re-rendering the chain…");
-  $("bar").style.display = "block";
-  timer = setTimeout(()=>doRender(++renderId), 350);
-}
-
-async function doRender(id){
-  const t0 = performance.now();
-  let r;
-  try { r = await renderAsync(orig, params(), p=>{ if(id===renderId) $("barF").style.width = (p*100).toFixed(0)+"%"; }); }
-  catch(err){ setState("ERROR", false); setHint("render error: "+err.message); return; }
+async function ensureProc(id){
+  if(procReady || !orig) return;
+  setStatus("angel is listening…");
+  const r = await renderAsync(orig, ANGEL, p=>{ if(id===renderId) setStatus("angel is listening… "+(p*100).toFixed(0)+"%"); });
   if(id !== renderId) return;
-  proc = r.out; bReady = true;
-  draw(); updateAB();
-  $("bar").style.display = "none";
-  const ms = Math.round(performance.now()-t0);
-  setState("READY", true); setHint("processed in "+ms+"ms — pick A or B, then Play");
-  const m = measure(orig);
+  proc = r.out; procReady = true;
+  draw();
   const pad = s => " ".repeat(Math.max(0, 12-s.length)) + s;
   const lines = [];
-  lines.push("<b>room measurement (input)</b>");
-  for(const b of m.res) lines.push("  "+pad(b.name)+" diffuse share "+(b.share*100).toFixed(0)+"%"+(b.share>0.45 ? "  <- roomy" : ""));
-  lines.push("  "+pad("mono-fold")+" side energy <150Hz: "+(m.sideLow*100).toFixed(1)+"%"+(m.sideLow>0.15 ? "  <- cancellation risk" : "  ok"));
-  lines.push("<b>levels (estimated)</b>");
-  lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS  (target "+params().lufs+")");
-  lines.push("  mockup engine: bandpass-bank approx, K-weighted LUFS estimate, not a certified meter.");
+  lines.push("<b>the angel's work (fixed chain, spec defaults)</b>");
+  lines.push("  dyn eq 3dB · glue 2dB · sat · mono below 150Hz · limiter -1dBTP · target -14 LUFS");
+  lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS");
+  lines.push("  mockup engine: bandpass-bank approx, K-weighted estimate, not a certified meter.");
   $("readout").innerHTML = lines.join("\n");
+  setStatus("ready");
 }
 
+// the one switch
+$("switch").addEventListener("click", async ()=>{
+  angelOn = !angelOn;
+  $("switch").classList.toggle("on", angelOn);
+  $("lbl").classList.toggle("on", angelOn);
+  $("lbl").textContent = angelOn ? "ANGEL ON" : "ANGEL OFF";
+  if(angelOn){
+    const id = ++renderId;
+    await ensureProc(id);
+    if(id !== renderId) return;
+    if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").click(); }
+  } else if(playing){
+    pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").click();
+  }
+  draw();
+});
+
 $("play").addEventListener("click", ()=>{
-  if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").textContent="Play"; setState("READY", true); return; }
+  if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").textContent="Play"; return; }
   ctx.resume();
   srcNode = ctx.createBufferSource();
-  srcNode.buffer = curAB==="A" ? orig : proc;
+  srcNode.buffer = angelOn ? proc : orig;
+  if(!srcNode.buffer) return;
   srcNode.connect(ctx.destination);
   playT0 = ctx.currentTime; srcNode.start(0, pauseT);
   playing = true; $("play").textContent="Stop";
-  setState(curAB==="A" ? "PLAYING A" : "PLAYING B", true);
-  srcNode.onended = ()=>{ if(playing){ playing=false; pauseT=0; $("play").textContent="Play"; setState("READY", true); setHint("stopped"); } };
+  srcNode.onended = ()=>{ if(playing){ playing=false; pauseT=0; $("play").textContent="Play"; } };
 });
-function switchAB(to){
-  if(to==="B" && !bReady) return;
-  const wasPlaying = playing;
-  if(wasPlaying) pauseT += ctx.currentTime - playT0;
-  curAB = to; updateAB();
-  if(wasPlaying){ try{srcNode.stop()}catch(e){} playing=false; $("play").click(); }
-}
-$("btnA").addEventListener("click", ()=>switchAB("A"));
-$("btnB").addEventListener("click", ()=>switchAB("B"));
 
 function draw(){
   const c = $("wave"), g = c.getContext("2d");
@@ -314,7 +224,7 @@ function draw(){
     g.stroke();
   };
   drawBuf(orig, "#8a8178");
-  if(proc) drawBuf(proc, "#f0704d");
+  if(angelOn && proc) drawBuf(proc, "#f0704d");
 }
 window.addEventListener("resize", draw);
 
@@ -324,16 +234,20 @@ const drop = $("drop");
 drop.addEventListener("drop", async e=>{
   const f = e.dataTransfer.files[0]; if(!f) return;
   try{
-    stopPlayback(); pauseT = 0;
-    setState("DECODING", true); setHint("decoding "+f.name+"…");
+    if(playing){ try{srcNode.stop()}catch(err){} playing=false; pauseT=0; $("play").textContent="Play"; }
+    setStatus("decoding "+f.name+"…");
     ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
     const ab = await f.arrayBuffer();
     orig = await ctx.decodeAudioData(ab);
+    proc = null; procReady = false; renderId++;
     drop.classList.add("has");
     drop.textContent = f.name+" — "+orig.duration.toFixed(1)+"s — drop another to replace";
     $("play").disabled = false;
-    curAB = "A"; doRender(++renderId);
-  }catch(err){ setState("ERROR", false); setHint("could not decode: "+err.message); }
+    $("readout").innerHTML = angelOn ? "angel is listening…" : "drop done. flip the switch.";
+    draw();
+    if(angelOn) await ensureProc(++renderId);
+    setStatus("ready");
+  }catch(err){ setStatus("could not decode: "+err.message); }
 });
 </script>
 </body>
