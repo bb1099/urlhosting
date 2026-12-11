@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>bBENCH — audio angel</title>
+<title>bBENCH — the engine</title>
 <style>
 :root{--bg:#141210;--panel:#1d1916;--line:#2c2620;--txt:#e8e2da;--dim:#8a8178;--acc:#f0704d;--mono:'SF Mono',Menlo,Consolas,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -15,7 +15,6 @@ h1 .mark{color:var(--acc);font-family:Georgia,serif;font-weight:700;display:inli
 #drop.over{border-color:var(--acc);color:var(--acc)}
 #drop.has{border-style:solid;border-color:var(--line);color:var(--txt)}
 #row{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;flex-wrap:wrap}
-#angel{display:flex;align-items:center;gap:10px}
 #switch{width:52px;height:28px;border-radius:14px;background:var(--line);border:1px solid var(--line);position:relative;cursor:pointer;transition:background .15s}
 #knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:all .15s}
 #switch.on{background:var(--acc);border-color:var(--acc)}
@@ -34,23 +33,21 @@ button.big:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
-<h1><span class="mark">b</span>bBENCH <span style="color:var(--dim);font-weight:400;font-size:11px">the audio angel — drop a master, one switch</span></h1>
-<div class="sub">Drop any master. The angel does the full bSIG chain automatically: dynamic EQ → glue → saturation → mono-clamp below 150 Hz → true-peak limiter at -1 dBTP → -14 LUFS streaming target. One switch, no knobs. Off = the original untouched.</div>
+<h1><span class="mark">b</span>bBENCH <span style="color:var(--dim);font-weight:400;font-size:11px">the engine — drop a master, one switch</span></h1>
+<div class="sub">Drop any master. The engine does the full bSIG chain automatically: dynamic EQ → glue → saturation → mono-clamp below 150 Hz → true-peak limiter at -1 dBTP → -14 LUFS streaming target. One switch, no knobs. Off = the original untouched.</div>
 
 <div id="drop">drop your master here</div>
 
 <div id="row">
-  <div id="angel">
-    <div id="switch"><div id="knob"></div></div>
-    <span id="lbl">ANGEL OFF</span>
-  </div>
+  <div id="switch"><div id="knob"></div></div>
+  <span id="lbl">ENGINE OFF</span>
   <button class="big" id="play" disabled>Play</button>
   <span id="status"></span>
 </div>
 
 <div id="waveWrap">
   <canvas id="wave"></canvas>
-  <div class="legend">input<i style="background:#8a8178"></i>angel output<i style="background:#f0704d"></i></div>
+  <div class="legend">input<i style="background:#8a8178"></i>engine output<i style="background:#f0704d"></i></div>
 </div>
 
 <div id="readout">Drop a master to begin.</div>
@@ -59,13 +56,14 @@ button.big:disabled{opacity:.4;cursor:default}
 "use strict";
 const $ = id => document.getElementById(id);
 let ctx = null, orig = null, proc = null, srcNode = null, playing = false, playT0 = 0, pauseT = 0;
-let angelOn = false, procReady = false, renderId = 0;
+let engineOn = false, procReady = false, renderId = 0;
 
+// 8 bands spanning 60 Hz .. ~15 kHz (8 octaves)
 const NB = 8;
 const FREQS = [];
-(function(){ let f = 60; for(let i=0;i<NB;i++){ FREQS.push(f); f *= Math.pow(2, 11/(3*(NB-1))); } })();
+(function(){ let f = 60; for(let i=0;i<NB;i++){ FREQS.push(f); f *= Math.pow(2, 8/7); } })();
 function bqBand(f, Q, sr){
-  const w = 2*Math.PI*f/sr, al = Math.sin(w)/(2*Q);
+  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, al = Math.sin(w)/(2*Q);
   return { b0: al, b1: 0, b2: -al, a1: -2*Math.cos(w), a2: 1-al, x1:0,x2:0,y1:0,y2:0 };
 }
 function bqRun(f, x){
@@ -74,8 +72,21 @@ function bqRun(f, x){
 }
 function onePole(f, sr){ return { v:0, g: 1-Math.exp(-2*Math.PI*f/sr) }; }
 
-// fixed angel settings: the spec defaults
-const ANGEL = { dq: 3, glue: 2, w: 100, cei: -1, lufs: -14 };
+// fixed engine settings: the spec defaults
+const ENGINE = { dq: 3, glue: 2, w: 100, cei: -1, lufs: -14 };
+
+function sanitize(buf){
+  let fixed = 0;
+  for(let c=0; c<buf.numberOfChannels; c++){
+    const d = buf.getChannelData(c);
+    for(let i=0; i<d.length; i++){
+      if(!isFinite(d[i])){ d[i] = 0; fixed++; }
+      else if(d[i] > 1) d[i] = 1;
+      else if(d[i] < -1) d[i] = -1;
+    }
+  }
+  return fixed;
+}
 
 function renderAsync(srcBuf, P, onProg){
   return new Promise((resolve)=>{
@@ -83,6 +94,7 @@ function renderAsync(srcBuf, P, onProg){
     const L = srcBuf.getChannelData(0), R = ch>1 ? srcBuf.getChannelData(1) : L;
     const out = ctx.createBuffer(ch, N, sr);
     const oL = out.getChannelData(0), oR = ch>1 ? out.getChannelData(1) : out.getChannelData(0);
+    const sameArr = (oL === oR);
     const fastA = Math.exp(-1/(sr*0.005)), slowA = Math.exp(-1/(sr*0.120));
     const mk = () => FREQS.map(f => [bqBand(f,1.0,sr), bqBand(f,1.0,sr)]);
     const bkL = mk(), bkR = mk();
@@ -102,12 +114,15 @@ function renderAsync(srcBuf, P, onProg){
     function step(){
       const end = Math.min(N, n + CH);
       for(; n<end; n++){
-        const xl = L[n], xr = R[n];
+        let xl = L[n], xr = R[n];
+        if(!isFinite(xl)) xl = 0;
+        if(!isFinite(xr)) xr = 0;
         let yl = 0, yr = 0;
         for(let b=0;b<NB;b++){
           const vl = bqRun(bkL[b][1], bqRun(bkL[b][0], xl));
           const vr = bqRun(bkR[b][1], bqRun(bkR[b][0], xr));
           const a = (Math.abs(vl)+Math.abs(vr))*0.5;
+          if(!isFinite(a)){ bkL[b][0].x1=bkL[b][0].x2=bkL[b][0].y1=bkL[b][0].y2=0; bkL[b][1].x1=bkL[b][1].x2=bkL[b][1].y1=bkL[b][1].y2=0; bkR[b][0].x1=bkR[b][0].x2=bkR[b][0].y1=bkR[b][0].y2=0; bkR[b][1].x1=bkR[b][1].x2=bkR[b][1].y1=bkR[b][1].y2=0; continue; }
           envF[b] = a > envF[b] ? a : envF[b]*fastA;
           envS[b] = envS[b]*slowA + a*(1-slowA);
           let g = 1;
@@ -126,10 +141,12 @@ function renderAsync(srcBuf, P, onProg){
         const over = Math.max(Math.abs(yl), Math.abs(yr))/glueThr;
         const target = over > 1 ? 1/Math.pow(over, glueExp) : 1;
         gr = gr*0.9995 + target*0.0005;
+        if(!isFinite(gr)) gr = 1;
         yl *= gr; yr *= gr;
         const k = 1.4; yl = Math.tanh(yl*k)/k*1.02; yr = Math.tanh(yr*k)/k*1.02;
         const p = Math.max(Math.abs(yl), Math.abs(yr));
         limEnv = p > limEnv ? p : limEnv*0.9999;
+        if(!isFinite(limEnv)) limEnv = 0;
         const lg = limEnv > ceil ? ceil/limEnv : 1;
         const dl = bufL[li], dr = bufR[li];
         bufL[li] = yl*lg; bufR[li] = yr*lg;
@@ -143,14 +160,15 @@ function renderAsync(srcBuf, P, onProg){
       else {
         let lufsOut = -0.691 + 10*Math.log10(lufsAcc/Math.max(1, lufsN*512));
         let gain = Math.pow(10, (P.lufs - lufsOut)/20);
+        if(!isFinite(gain)) gain = 1;
         gain = Math.max(0.25, Math.min(gain, 4));
-        for(let i=0;i<N;i++){ oL[i]*=gain; oR[i]*=gain;
-          oL[i] = Math.max(-ceil, Math.min(ceil, oL[i]));
-          oR[i] = Math.max(-ceil, Math.min(ceil, oR[i]));
+        for(let i=0;i<N;i++){
+          oL[i] = Math.max(-ceil, Math.min(ceil, oL[i]*gain));
+          if(!sameArr) oR[i] = Math.max(-ceil, Math.min(ceil, oR[i]*gain));
         }
         const kHP2 = bqBand(38, 0.6, sr), kHS2 = bqBand(1500, 0.7, sr);
         let acc=0, cnt=0;
-        for(let i=0;i<N;i+=16){ const kw = bqRun(kHS2, bqRun(kHP2, (L[i]+R[i])*0.5)); acc += kw*kw; cnt++; }
+        for(let i=0;i<N;i+=16){ let s=(L[i]+R[i])*0.5; if(!isFinite(s)) s=0; const kw = bqRun(kHS2, bqRun(kHP2, s)); acc += kw*kw; cnt++; }
         resolve({ out, lufsIn: -0.691 + 10*Math.log10(acc/Math.max(1,cnt)),
                   lufsOut: lufsOut + 20*Math.log10(gain) });
       }
@@ -163,14 +181,13 @@ function setStatus(t){ $("status").textContent = t; }
 
 async function ensureProc(id){
   if(procReady || !orig) return;
-  setStatus("angel is listening…");
-  const r = await renderAsync(orig, ANGEL, p=>{ if(id===renderId) setStatus("angel is listening… "+(p*100).toFixed(0)+"%"); });
+  setStatus("engine is working…");
+  const r = await renderAsync(orig, ENGINE, p=>{ if(id===renderId) setStatus("engine is working… "+(p*100).toFixed(0)+"%"); });
   if(id !== renderId) return;
   proc = r.out; procReady = true;
   draw();
-  const pad = s => " ".repeat(Math.max(0, 12-s.length)) + s;
   const lines = [];
-  lines.push("<b>the angel's work (fixed chain, spec defaults)</b>");
+  lines.push("<b>the engine's work (fixed chain, spec defaults)</b>");
   lines.push("  dyn eq 3dB · glue 2dB · sat · mono below 150Hz · limiter -1dBTP · target -14 LUFS");
   lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS");
   lines.push("  mockup engine: bandpass-bank approx, K-weighted estimate, not a certified meter.");
@@ -178,19 +195,15 @@ async function ensureProc(id){
   setStatus("ready");
 }
 
-// the one switch
 $("switch").addEventListener("click", async ()=>{
-  angelOn = !angelOn;
-  $("switch").classList.toggle("on", angelOn);
-  $("lbl").classList.toggle("on", angelOn);
-  $("lbl").textContent = angelOn ? "ANGEL ON" : "ANGEL OFF";
-  if(angelOn){
+  engineOn = !engineOn;
+  $("switch").classList.toggle("on", engineOn);
+  $("lbl").classList.toggle("on", engineOn);
+  $("lbl").textContent = engineOn ? "ENGINE ON" : "ENGINE OFF";
+  if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").textContent="Play"; }
+  if(engineOn){
     const id = ++renderId;
     await ensureProc(id);
-    if(id !== renderId) return;
-    if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").click(); }
-  } else if(playing){
-    pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").click();
   }
   draw();
 });
@@ -199,7 +212,7 @@ $("play").addEventListener("click", ()=>{
   if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").textContent="Play"; return; }
   ctx.resume();
   srcNode = ctx.createBufferSource();
-  srcNode.buffer = angelOn ? proc : orig;
+  srcNode.buffer = engineOn ? proc : orig;
   if(!srcNode.buffer) return;
   srcNode.connect(ctx.destination);
   playT0 = ctx.currentTime; srcNode.start(0, pauseT);
@@ -217,14 +230,14 @@ function draw(){
     g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
     for(let x=0; x<W/2; x++){
       let mn=1, mx=-1;
-      for(let i=0;i<step;i++){ const v=d[x*step+i]||0; if(v<mn)mn=v; if(v>mx)mx=v; }
+      for(let i=0;i<step;i++){ let v=d[x*step+i]||0; if(!isFinite(v)) v=0; if(v<mn)mn=v; if(v>mx)mx=v; }
       g.moveTo(x*2, H/2 - Math.max(mx,-1)*H/2*0.95);
       g.lineTo(x*2, H/2 - Math.min(mn,1)*H/2*0.95);
     }
     g.stroke();
   };
   drawBuf(orig, "#8a8178");
-  if(angelOn && proc) drawBuf(proc, "#f0704d");
+  if(engineOn && proc) drawBuf(proc, "#f0704d");
 }
 window.addEventListener("resize", draw);
 
@@ -239,13 +252,14 @@ drop.addEventListener("drop", async e=>{
     ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
     const ab = await f.arrayBuffer();
     orig = await ctx.decodeAudioData(ab);
+    const fixed = sanitize(orig);
     proc = null; procReady = false; renderId++;
     drop.classList.add("has");
     drop.textContent = f.name+" — "+orig.duration.toFixed(1)+"s — drop another to replace";
     $("play").disabled = false;
-    $("readout").innerHTML = angelOn ? "angel is listening…" : "drop done. flip the switch.";
+    $("readout").innerHTML = (fixed>0 ? "cleaned "+fixed+" bad samples in the file. " : "") + (engineOn ? "engine is working…" : "drop done. flip the switch.");
     draw();
-    if(angelOn) await ensureProc(++renderId);
+    if(engineOn) await ensureProc(++renderId);
     setStatus("ready");
   }catch(err){ setStatus("could not decode: "+err.message); }
 });
