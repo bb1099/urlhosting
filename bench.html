@@ -34,7 +34,7 @@ button.big:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <h1><span class="mark">b</span>bBENCH <span style="color:var(--dim);font-weight:400;font-size:11px">the engine — drop a master, one switch</span></h1>
-<div class="sub">Drop any master. The engine does the full bSIG chain automatically: dynamic EQ → glue → saturation → mono-clamp below 150 Hz → true-peak limiter at -1 dBTP → -14 LUFS streaming target. One switch, no knobs. Off = the original untouched.</div>
+<div class="sub">Drop any master. The engine does the full bSIG chain automatically: 8-band Linkwitz-Riley dynamic EQ → glue → saturation → mono-clamp below 150 Hz → true-peak limiter at -1 dBTP → -14 LUFS streaming target. One switch, no knobs. Off = the original untouched.</div>
 
 <div id="drop">drop your master here</div>
 
@@ -58,13 +58,19 @@ const $ = id => document.getElementById(id);
 let ctx = null, orig = null, proc = null, srcNode = null, playing = false, playT0 = 0, pauseT = 0;
 let engineOn = false, procReady = false, renderId = 0;
 
-// 8 bands spanning 60 Hz .. ~15 kHz (8 octaves)
 const NB = 8;
 const FREQS = [];
-(function(){ let f = 60; for(let i=0;i<NB;i++){ FREQS.push(f); f *= Math.pow(2, 8/7); } })();
-function bqBand(f, Q, sr){
-  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, al = Math.sin(w)/(2*Q);
-  return { b0: al, b1: 0, b2: -al, a1: -2*Math.cos(w), a2: 1-al, x1:0,x2:0,y1:0,y2:0 };
+(function(){ let f = 70; for(let i=0;i<NB;i++){ FREQS.push(f); f *= Math.pow(2, 8/7); } })();
+const EDGES = [];
+(function(){ for(let i=0;i<NB-1;i++) EDGES.push(Math.sqrt(FREQS[i]*FREQS[i+1])); })();
+
+function bqLP(f, sr){
+  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, c = Math.cos(w), al = Math.sin(w)/(2*0.7071);
+  return { b0:(1-c)/2, b1:1-c, b2:(1-c)/2, a1:-2*c, a2:1-al, x1:0,x2:0,y1:0,y2:0 };
+}
+function bqHP(f, sr){
+  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, c = Math.cos(w), al = Math.sin(w)/(2*0.7071);
+  return { b0:(1+c)/2, b1:-(1+c), b2:(1+c)/2, a1:-2*c, a2:1-al, x1:0,x2:0,y1:0,y2:0 };
 }
 function bqRun(f, x){
   const y = f.b0*x + f.b1*f.x1 + f.b2*f.x2 - f.a1*f.y1 - f.a2*f.y2;
@@ -72,8 +78,7 @@ function bqRun(f, x){
 }
 function onePole(f, sr){ return { v:0, g: 1-Math.exp(-2*Math.PI*f/sr) }; }
 
-// fixed engine settings: the spec defaults
-const ENGINE = { dq: 3, glue: 2, w: 100, cei: -1, lufs: -14 };
+const ENGINE = { dq: 3, glue: 2, cei: -1, lufs: -14 };
 
 function sanitize(buf){
   let fixed = 0;
@@ -88,27 +93,38 @@ function sanitize(buf){
   return fixed;
 }
 
+function lufsOf(chans, sr){
+  const kHP = bqHP(38, sr), kHS = { b0:1.999, b1:-2.0, b2:0.0, a1:-0.5, a2:0.0, x1:0,x2:0,y1:0,y2:0 };
+  let acc = 0, cnt = 0;
+  const L = chans[0], R = chans[1];
+  for(let i=0; i<L.length; i+=4){
+    let s = (L[i]+R[i])*0.5; if(!isFinite(s)) s = 0;
+    const kw = bqRun(kHS, bqRun(kHP, s));
+    acc += kw*kw; cnt++;
+  }
+  return -0.691 + 10*Math.log10(acc/Math.max(1,cnt));
+}
+
 function renderAsync(srcBuf, P, onProg){
   return new Promise((resolve)=>{
     const N = srcBuf.length, ch = Math.min(2, srcBuf.numberOfChannels), sr = ctx.sampleRate;
     const L = srcBuf.getChannelData(0), R = ch>1 ? srcBuf.getChannelData(1) : L;
     const out = ctx.createBuffer(ch, N, sr);
     const oL = out.getChannelData(0), oR = ch>1 ? out.getChannelData(1) : out.getChannelData(0);
-    const sameArr = (oL === oR);
     const fastA = Math.exp(-1/(sr*0.005)), slowA = Math.exp(-1/(sr*0.120));
-    const mk = () => FREQS.map(f => [bqBand(f,1.0,sr), bqBand(f,1.0,sr)]);
-    const bkL = mk(), bkR = mk();
+    // LR4 crossover states: per channel, per split node, LPx2 and HPx2
+    const mkTree = () => EDGES.map(f => [bqLP(f,sr), bqLP(f,sr), bqHP(f,sr), bqHP(f,sr)]);
+    const trL = mkTree(), trR = mkTree();
     const envF = new Float32Array(NB), envS = new Float32Array(NB);
+    const bandL = new Float32Array(NB), bandR = new Float32Array(NB);
     const dqG = Math.pow(10, -P.dq/20);
     const glueExp = Math.min(0.5, P.glue/8), glueThr = 0.35;
-    let gr = 1, lufsAcc = 0, lufsN = 0;
-    const kHP = bqBand(38, 0.6, sr), kHS = bqBand(1500, 0.7, sr);
+    let gr = 1;
     const lpML = onePole(150, sr), lpMR = onePole(150, sr);
     const look = Math.max(1, Math.floor(sr*0.005));
     const bufL = new Float32Array(look), bufR = new Float32Array(look);
     let li = 0, limEnv = 0;
     const ceil = Math.pow(10, P.cei/20);
-    const wG = P.w/100;
     const CH = Math.floor(sr*2);
     let n = 0;
     function step(){
@@ -117,33 +133,48 @@ function renderAsync(srcBuf, P, onProg){
         let xl = L[n], xr = R[n];
         if(!isFinite(xl)) xl = 0;
         if(!isFinite(xr)) xr = 0;
+        // LR4 crossover tree: high bands peel off, lows carry down
+        let curL = xl, curR = xr;
+        for(let i=0; i<NB-1; i++){
+          const tL = trL[i], tR = trR[i];
+          bandL[NB-1-i] = bqRun(tL[3], bqRun(tL[2], curL));
+          bandR[NB-1-i] = bqRun(tR[3], bqRun(tR[2], curR));
+          curL = bqRun(tL[1], bqRun(tL[0], curL));
+          curR = bqRun(tR[1], bqRun(tR[0], curR));
+        }
+        bandL[0] = curL; bandR[0] = curR;
+        // dynamic EQ gain cells
         let yl = 0, yr = 0;
-        for(let b=0;b<NB;b++){
-          const vl = bqRun(bkL[b][1], bqRun(bkL[b][0], xl));
-          const vr = bqRun(bkR[b][1], bqRun(bkR[b][0], xr));
-          const a = (Math.abs(vl)+Math.abs(vr))*0.5;
-          if(!isFinite(a)){ bkL[b][0].x1=bkL[b][0].x2=bkL[b][0].y1=bkL[b][0].y2=0; bkL[b][1].x1=bkL[b][1].x2=bkL[b][1].y1=bkL[b][1].y2=0; bkR[b][0].x1=bkR[b][0].x2=bkR[b][0].y1=bkR[b][0].y2=0; bkR[b][1].x1=bkR[b][1].x2=bkR[b][1].y1=bkR[b][1].y2=0; continue; }
+        for(let b=0; b<NB; b++){
+          const a = (Math.abs(bandL[b])+Math.abs(bandR[b]))*0.5;
+          if(!isFinite(a)) continue;
           envF[b] = a > envF[b] ? a : envF[b]*fastA;
           envS[b] = envS[b]*slowA + a*(1-slowA);
           let g = 1;
           if(envF[b] > envS[b]*1.4 && envS[b] > 1e-7){
             g = dqG + (1-dqG)*Math.min(1, 1.4/(envF[b]/envS[b]));
           }
-          yl += vl*g; yr += vr*g;
+          yl += bandL[b]*g; yr += bandR[b]*g;
         }
+        if(!isFinite(yl)) yl = 0;
+        if(!isFinite(yr)) yr = 0;
+        // spatial: mono below 150 Hz
         lpML.v += lpML.g*(yl - lpML.v);
         lpMR.v += lpMR.g*(yr - lpMR.v);
-        const hiYL = yl - lpML.v, hiYR = yr - lpMR.v;
         const lowM = (lpML.v + lpMR.v)*0.5;
+        const hiYL = yl - lpML.v, hiYR = yr - lpMR.v;
         const midM = (hiYL + hiYR)*0.5, midS = (hiYR - hiYL)*0.5;
-        yl = lowM + midM + midS*wG;
-        yr = lowM + midM - midS*wG;
+        yl = lowM + midM + midS;
+        yr = lowM + midM - midS;
+        // glue
         const over = Math.max(Math.abs(yl), Math.abs(yr))/glueThr;
         const target = over > 1 ? 1/Math.pow(over, glueExp) : 1;
         gr = gr*0.9995 + target*0.0005;
         if(!isFinite(gr)) gr = 1;
         yl *= gr; yr *= gr;
-        const k = 1.4; yl = Math.tanh(yl*k)/k*1.02; yr = Math.tanh(yr*k)/k*1.02;
+        // saturation (gentle)
+        const k = 1.25; yl = Math.tanh(yl*k)/k*1.0; yr = Math.tanh(yr*k)/k*1.0;
+        // limiter, 5 ms lookahead
         const p = Math.max(Math.abs(yl), Math.abs(yr));
         limEnv = p > limEnv ? p : limEnv*0.9999;
         if(!isFinite(limEnv)) limEnv = 0;
@@ -151,26 +182,35 @@ function renderAsync(srcBuf, P, onProg){
         const dl = bufL[li], dr = bufR[li];
         bufL[li] = yl*lg; bufR[li] = yr*lg;
         li = (li+1)%look;
-        const kw = bqRun(kHS, bqRun(kHP, (dl+dr)*0.5));
-        lufsAcc += kw*kw; if((n&511)===511) lufsN++;
         oL[n] = dl; oR[n] = dr;
       }
       onProg(n/N);
       if(n < N){ setTimeout(step, 0); }
       else {
-        let lufsOut = -0.691 + 10*Math.log10(lufsAcc/Math.max(1, lufsN*512));
-        let gain = Math.pow(10, (P.lufs - lufsOut)/20);
+        // loudness: measure, gain, then RE-LIMIT (never clamp hard)
+        const lufsOut1 = lufsOf(ch>1 ? [oL,oR] : [oL,oL], sr);
+        let gain = Math.pow(10, (P.lufs - lufsOut1)/20);
         if(!isFinite(gain)) gain = 1;
-        gain = Math.max(0.25, Math.min(gain, 4));
+        gain = Math.max(0.25, Math.min(gain, 6));
+        for(let i=0;i<N;i++){ oL[i]*=gain; oR[i]*=gain; }
+        // second limiter pass over the gained signal
+        const look2 = look, bL2 = new Float32Array(look2), bR2 = new Float32Array(look2);
+        let li2 = 0, lim2 = 0;
+        const tmpL = new Float32Array(N), tmpR = new Float32Array(N);
         for(let i=0;i<N;i++){
-          oL[i] = Math.max(-ceil, Math.min(ceil, oL[i]*gain));
-          if(!sameArr) oR[i] = Math.max(-ceil, Math.min(ceil, oR[i]*gain));
+          const a = isFinite(oL[i]) ? oL[i] : 0;
+          const b = isFinite(oR[i]) ? oR[i] : 0;
+          const p = Math.max(Math.abs(a), Math.abs(b));
+          lim2 = p > lim2 ? p : lim2*0.9999;
+          const lg = lim2 > ceil ? ceil/lim2 : 1;
+          tmpL[i] = bL2[li2]; tmpR[i] = bR2[li2];
+          bL2[li2] = a*lg; bR2[li2] = b*lg;
+          li2 = (li2+1)%look2;
         }
-        const kHP2 = bqBand(38, 0.6, sr), kHS2 = bqBand(1500, 0.7, sr);
-        let acc=0, cnt=0;
-        for(let i=0;i<N;i+=16){ let s=(L[i]+R[i])*0.5; if(!isFinite(s)) s=0; const kw = bqRun(kHS2, bqRun(kHP2, s)); acc += kw*kw; cnt++; }
-        resolve({ out, lufsIn: -0.691 + 10*Math.log10(acc/Math.max(1,cnt)),
-                  lufsOut: lufsOut + 20*Math.log10(gain) });
+        for(let i=0;i<N;i++){ oL[i] = tmpL[i]; oR[i] = tmpR[i]; }
+        const lufsIn = lufsOf(ch>1 ? [L,R] : [L,L], sr);
+        const lufsOut = lufsOf(ch>1 ? [oL,oR] : [oL,oL], sr);
+        resolve({ out, lufsIn, lufsOut, lift: 20*Math.log10(gain) });
       }
     }
     step();
@@ -188,9 +228,9 @@ async function ensureProc(id){
   draw();
   const lines = [];
   lines.push("<b>the engine's work (fixed chain, spec defaults)</b>");
-  lines.push("  dyn eq 3dB · glue 2dB · sat · mono below 150Hz · limiter -1dBTP · target -14 LUFS");
-  lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS");
-  lines.push("  mockup engine: bandpass-bank approx, K-weighted estimate, not a certified meter.");
+  lines.push("  lr4 dyn eq 3dB · glue 2dB · sat · mono below 150Hz · limiter -1dBTP · target -14 LUFS");
+  lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS  (loudness lift "+r.lift.toFixed(1)+" dB, re-limited)");
+  lines.push("  mockup engine: LR4 crossover approx, K-weighted estimate, not a certified meter.");
   $("readout").innerHTML = lines.join("\n");
   setStatus("ready");
 }
