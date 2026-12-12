@@ -23,18 +23,34 @@ h1 .mark{color:var(--acc);font-family:Georgia,serif;font-weight:700;display:inli
 #lbl.on{color:var(--acc)}
 button.big{background:var(--acc);border:none;color:#141210;font-weight:600;border-radius:6px;padding:8px 18px;cursor:pointer;font-family:inherit;font-size:13px}
 button.big:disabled{opacity:.4;cursor:default}
+button.ghost{background:none;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:12px}
+button.ghost:disabled{opacity:.35;cursor:default}
 #status{font-size:11px;color:var(--dim);font-family:var(--mono);margin-left:auto}
+#drawer{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;display:none}
+#drawer.open{display:block}
+#drawer .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:none;border:1px solid var(--line);color:var(--dim);border-radius:4px;font-size:10px;padding:4px 10px;cursor:pointer;font-family:var(--mono)}
+.chip.sel{color:var(--acc);border-color:var(--acc)}
+#panel{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;max-width:760px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:8px}
+.row label{color:var(--dim);font-size:11px;white-space:nowrap}
+.row .val{font-family:var(--mono);font-size:11px;color:var(--txt);min-width:52px;text-align:right}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--acc);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--acc);border:none;cursor:pointer}
 #waveWrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
 #wave{width:100%;height:110px;display:block}
 .legend{font-size:10px;font-family:var(--mono);color:var(--dim);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin:0 4px 0 12px}
 #readout{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.8;white-space:pre-wrap;margin-top:8px}
 #readout b{color:var(--acc);font-weight:400}
+#bar{height:3px;background:var(--line);border-radius:2px;margin-top:8px;display:none}
+#barF{height:100%;background:var(--acc);border-radius:2px;width:0%}
 </style>
 </head>
 <body>
-<h1><span class="mark">b</span>bBENCH <span style="color:var(--dim);font-weight:400;font-size:11px">the engine — drop a master, one switch</span></h1>
-<div class="sub">Drop any master. The engine does the full bSIG chain automatically: 8-band Linkwitz-Riley dynamic EQ → glue → saturation → mono-clamp below 150 Hz → true-peak limiter at -1 dBTP → -14 LUFS streaming target. One switch, no knobs. Off = the original untouched.</div>
+<h1><span class="mark">b</span>bBENCH <span style="color:var(--dim);font-weight:400;font-size:11px">the engine — drop a master, one switch, fine-tune when you want</span></h1>
+<div class="sub">Drop any master. One switch runs the full bSIG chain: tilt → 8-band LR4 dynamic EQ → glue → saturation → mono-clamp + width → true-peak limiter → loudness target. Default profile is balanced (-15 LUFS, between Apple's -16 and Spotify's -14). Export hands back the mastered file as 24-bit WAV.</div>
 
 <div id="drop">drop your master here</div>
 
@@ -42,7 +58,27 @@ button.big:disabled{opacity:.4;cursor:default}
   <div id="switch"><div id="knob"></div></div>
   <span id="lbl">ENGINE OFF</span>
   <button class="big" id="play" disabled>Play</button>
+  <button class="ghost" id="dl" disabled>Export WAV</button>
+  <button class="ghost" id="ft">fine tune</button>
   <span id="status"></span>
+</div>
+
+<div id="drawer">
+  <div class="presets">
+    <button class="chip sel" data-lufs="-15">balanced -15</button>
+    <button class="chip" data-lufs="-16">apple -16</button>
+    <button class="chip" data-lufs="-14">spotify -14</button>
+    <button class="chip" data-lufs="-10">loud -10</button>
+  </div>
+  <div id="panel">
+    <div class="row"><label>target lufs</label><input type="range" id="pLufs" min="-16" max="-9" step="0.5" value="-15"><span class="val" id="pLufsV">-15</span></div>
+    <div class="row"><label>ceiling</label><input type="range" id="pCei" min="-2" max="0" step="0.1" value="-1"><span class="val" id="pCeiV">-1dBTP</span></div>
+    <div class="row"><label>tone (warm..bright)</label><input type="range" id="pTone" min="-3" max="3" step="0.5" value="0"><span class="val" id="pToneV">0.0dB</span></div>
+    <div class="row"><label>punch (glue+drive)</label><input type="range" id="pPunch" min="0" max="6" step="0.5" value="2"><span class="val" id="pPunchV">2.0</span></div>
+    <div class="row"><label>width</label><input type="range" id="pW" min="50" max="150" value="100"><span class="val" id="pWV">100%</span></div>
+    <div class="row"><label>mono below</label><input type="range" id="pMono" min="80" max="300" value="150"><span class="val" id="pMonoV">150Hz</span></div>
+  </div>
+  <div id="bar"><div id="barF"></div></div>
 </div>
 
 <div id="waveWrap">
@@ -55,8 +91,8 @@ button.big:disabled{opacity:.4;cursor:default}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-let ctx = null, orig = null, proc = null, srcNode = null, playing = false, playT0 = 0, pauseT = 0;
-let engineOn = false, procReady = false, renderId = 0;
+let ctx = null, orig = null, proc = null, lastReport = null, srcNode = null, playing = false, playT0 = 0, pauseT = 0;
+let engineOn = false, procReady = false, renderId = 0, fileName = "master";
 
 const NB = 8;
 const FREQS = [];
@@ -64,7 +100,6 @@ const FREQS = [];
 const EDGES = [];
 (function(){ for(let i=0;i<NB-1;i++) EDGES.push(Math.sqrt(FREQS[i]*FREQS[i+1])); })();
 
-// proper RBJ biquads: all coefficients normalized by a0 = 1 + alpha
 function bqLP(f, sr){
   const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, c = Math.cos(w), al = Math.sin(w)/(2*0.7071);
   const a0 = 1+al;
@@ -75,13 +110,30 @@ function bqHP(f, sr){
   const a0 = 1+al;
   return { b0:(1+c)/2/a0, b1:-(1+c)/a0, b2:(1+c)/2/a0, a1:-2*c/a0, a2:(1-al)/a0, x1:0,x2:0,y1:0,y2:0 };
 }
+function shelfLP(f, sr, db){
+  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, c = Math.cos(w), al = Math.sin(w)/(2*0.7071);
+  const A = Math.pow(10, db/40), sq = 2*Math.sqrt(A), a0 = (A+1) + (A-1)*c + sq*al;
+  return { b0:(A*((A+1)-(A-1)*c+sq*al))/a0, b1:(2*A*((A-1)-(A+1)*c))/a0, b2:(A*((A+1)-(A-1)*c-sq*al))/a0,
+           a1:(-2*((A-1)+(A+1)*c))/a0, a2:((A+1)+(A-1)*c-sq*al)/a0, x1:0,x2:0,y1:0,y2:0 };
+}
+function shelfHP(f, sr, db){
+  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, c = Math.cos(w), al = Math.sin(w)/(2*0.7071);
+  const A = Math.pow(10, db/40), sq = 2*Math.sqrt(A), a0 = (A+1) - (A-1)*c + sq*al;
+  return { b0:(A*((A+1)+(A-1)*c+sq*al))/a0, b1:(-2*A*((A-1)+(A+1)*c))/a0, b2:(A*((A+1)+(A-1)*c-sq*al))/a0,
+           a1:(2*((A-1)-(A+1)*c))/a0, a2:((A+1)-(A-1)*c-sq*al)/a0, x1:0,x2:0,y1:0,y2:0 };
+}
 function bqRun(f, x){
   const y = f.b0*x + f.b1*f.x1 + f.b2*f.x2 - f.a1*f.y1 - f.a2*f.y2;
   f.x2=f.x1; f.x1=x; f.y2=f.y1; f.y1=y; return y;
 }
 function onePole(f, sr){ return { v:0, g: 1-Math.exp(-2*Math.PI*f/sr) }; }
 
-const ENGINE = { dq: 3, glue: 2, cei: -1, lufs: -14 };
+const DEFAULTS = { pLufs:-15, pCei:-1, pTone:0, pPunch:2, pW:100, pMono:150 };
+
+function params(){
+  return { lufs:+$("pLufs").value, cei:+$("pCei").value, tone:+$("pTone").value,
+           punch:+$("pPunch").value, w:+$("pW").value, monoHz:+$("pMono").value };
+}
 
 function sanitize(buf){
   let fixed = 0;
@@ -106,6 +158,29 @@ function lufsOf(L, R, sr){
   }
   return -0.691 + 10*Math.log10(acc/Math.max(1,cnt));
 }
+function peakOf(L, R){
+  let p = 0;
+  for(let i=0;i<L.length;i++){ const a=Math.abs(L[i]); if(a>p)p=a; const b=Math.abs(R[i]); if(b>p)p=b; }
+  return 20*Math.log10(Math.max(p, 1e-9));
+}
+function roomProfile(L, R, sr){
+  const fastA = Math.exp(-1/(sr*0.005)), slowA = Math.exp(-1/(sr*0.120));
+  const bands = [[100,250],[350,600],[800,2000],[3000,8000]];
+  return bands.map(([lo,hi]) => {
+    const f1 = bqBandMid((lo*hi)**0.5, 0.9, sr), f2 = bqBandMid((lo*hi)**0.5, 0.9, sr);
+    let ef=0, es=0, diffuse=0, total=0;
+    for(let n=0;n<L.length;n+=4){
+      const v = Math.abs(bqRun(f2, bqRun(f1, (L[n]+R[n])*0.5)));
+      ef = v>ef? v : ef*fastA; es = es*slowA + v*(1-slowA);
+      if(es>1e-7){ total += es; diffuse += Math.max(0, es-ef); }
+    }
+    return { name: lo+"-"+hi+"Hz", share: total>0 ? diffuse/total : 0 };
+  });
+}
+function bqBandMid(f, Q, sr){
+  const w = 2*Math.PI*Math.min(f, sr*0.45)/sr, al = Math.sin(w)/(2*Q), a0 = 1+al;
+  return { b0:al/a0, b1:0, b2:-al/a0, a1:-2*Math.cos(w)/a0, a2:(1-al)/a0, x1:0,x2:0,y1:0,y2:0 };
+}
 
 function renderAsync(srcBuf, P, onProg){
   return new Promise((resolve)=>{
@@ -114,19 +189,25 @@ function renderAsync(srcBuf, P, onProg){
     const out = ctx.createBuffer(ch, N, sr);
     const oL = out.getChannelData(0), oR = ch>1 ? out.getChannelData(1) : out.getChannelData(0);
     const sameArr = (oL === oR);
+    // tone tilt shelves
+    const useTilt = Math.abs(P.tone) > 0.01;
+    const tLL = shelfLP(150, sr, -P.tone), tLH = shelfHP(6000, sr, P.tone);
+    const tRL = shelfLP(150, sr, -P.tone), tRH = shelfHP(6000, sr, P.tone);
     const fastA = Math.exp(-1/(sr*0.005)), slowA = Math.exp(-1/(sr*0.120));
     const mkTree = () => EDGES.map(f => [bqLP(f,sr), bqLP(f,sr), bqHP(f,sr), bqHP(f,sr)]);
-    const trL = mkTree(), trR = mkTree();
+    const bkL = mkTree(), bkR = mkTree();
     const envF = new Float32Array(NB), envS = new Float32Array(NB);
     const bandL = new Float32Array(NB), bandR = new Float32Array(NB);
-    const dqG = Math.pow(10, -P.dq/20);
-    const glueExp = Math.min(0.5, P.glue/8), glueThr = 0.35;
+    const dqG = Math.pow(10, -3/20); // dyn eq depth fixed 3dB
+    const glueExp = Math.min(0.5, P.punch/8), glueThr = 0.35;
+    const satK = 1.1 + P.punch*0.06;
     let gr = 1;
-    const lpML = onePole(150, sr), lpMR = onePole(150, sr);
+    const lpML = onePole(P.monoHz, sr), lpMR = onePole(P.monoHz, sr);
     const look = Math.max(1, Math.floor(sr*0.005));
     const bufL = new Float32Array(look), bufR = new Float32Array(look);
     let li = 0, limEnv = 0;
     const ceil = Math.pow(10, P.cei/20);
+    const wG = P.w/100;
     const CH = Math.floor(sr*2);
     let n = 0;
     function step(){
@@ -135,9 +216,13 @@ function renderAsync(srcBuf, P, onProg){
         let xl = L[n], xr = R[n];
         if(!isFinite(xl)) xl = 0;
         if(!isFinite(xr)) xr = 0;
+        if(useTilt){
+          xl = bqRun(tLH, bqRun(tLL, xl));
+          xr = bqRun(tRH, bqRun(tRL, xr));
+        }
         let curL = xl, curR = xr;
         for(let i=0; i<NB-1; i++){
-          const tL = trL[i], tR = trR[i];
+          const tL = bkL[i], tR = bkR[i];
           bandL[NB-1-i] = bqRun(tL[3], bqRun(tL[2], curL));
           bandR[NB-1-i] = bqRun(tR[3], bqRun(tR[2], curR));
           curL = bqRun(tL[1], bqRun(tL[0], curL));
@@ -163,14 +248,14 @@ function renderAsync(srcBuf, P, onProg){
         const lowM = (lpML.v + lpMR.v)*0.5;
         const hiYL = yl - lpML.v, hiYR = yr - lpMR.v;
         const midM = (hiYL + hiYR)*0.5, midS = (hiYR - hiYL)*0.5;
-        yl = lowM + midM + midS;
-        yr = lowM + midM - midS;
+        yl = lowM + midM + midS*wG;
+        yr = lowM + midM - midS*wG;
         const over = Math.max(Math.abs(yl), Math.abs(yr))/glueThr;
         const target = over > 1 ? 1/Math.pow(over, glueExp) : 1;
         gr = gr*0.9995 + target*0.0005;
         if(!isFinite(gr)) gr = 1;
         yl *= gr; yr *= gr;
-        const k = 1.25; yl = Math.tanh(yl*k)/k*1.0; yr = Math.tanh(yr*k)/k*1.0;
+        yl = Math.tanh(yl*satK)/satK*1.0; yr = Math.tanh(yr*satK)/satK*1.0;
         const p = Math.max(Math.abs(yl), Math.abs(yr));
         limEnv = p > limEnv ? p : limEnv*0.9999;
         if(!isFinite(limEnv)) limEnv = 0;
@@ -204,7 +289,9 @@ function renderAsync(srcBuf, P, onProg){
         for(let i=0;i<N;i++){ oL[i] = tmpL[i]; oR[i] = tmpR[i]; }
         const lufsIn = lufsOf(L, sameArr ? L : R, sr);
         const lufsOut = lufsOf(oL, sameArr ? oL : oR, sr);
-        resolve({ out, lufsIn, lufsOut, lift: 20*Math.log10(gain) });
+        resolve({ out, lufsIn, lufsOut, lift: 20*Math.log10(gain),
+                  pkIn: peakOf(L, sameArr ? L : R), pkOut: peakOf(oL, sameArr ? oL : oR),
+                  room: roomProfile(L, sameArr ? L : R, sr) });
       }
     }
     step();
@@ -216,17 +303,86 @@ function setStatus(t){ $("status").textContent = t; }
 async function ensureProc(id){
   if(procReady || !orig) return;
   setStatus("engine is working…");
-  const r = await renderAsync(orig, ENGINE, p=>{ if(id===renderId) setStatus("engine is working… "+(p*100).toFixed(0)+"%"); });
+  const r = await renderAsync(orig, params(), p=>{ if(id===renderId) $("barF").style.width = (p*100).toFixed(0)+"%"; });
   if(id !== renderId) return;
-  proc = r.out; procReady = true;
+  proc = r.out; procReady = true; lastReport = r;
   draw();
+  const pad = s => " ".repeat(Math.max(0, 12-s.length)) + s;
   const lines = [];
-  lines.push("<b>the engine's work (fixed chain, spec defaults)</b>");
-  lines.push("  lr4 dyn eq 3dB · glue 2dB · sat · mono below 150Hz · limiter -1dBTP · target -14 LUFS");
-  lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS  (loudness lift "+r.lift.toFixed(1)+" dB, re-limited)");
-  lines.push("  mockup engine: LR4 crossover, K-weighted estimate (HP branch), not a certified meter.");
+  lines.push("<b>mastering sheet</b>");
+  lines.push("  profile "+params().lufs+" LUFS target, ceiling "+params().cei+" dBTP (balanced: between apple -16 and spotify -14)");
+  lines.push("  tone "+params().tone+"dB · punch "+params().punch+" · width "+params().w+"% · mono below "+params().monoHz+"Hz");
+  lines.push("  in "+r.lufsIn.toFixed(1)+" LUFS / peak "+r.pkIn.toFixed(1)+" dBFS  ->  out "+r.lufsOut.toFixed(1)+" LUFS / peak "+r.pkOut.toFixed(1)+" dBFS");
+  lines.push("  loudness lift "+r.lift.toFixed(1)+" dB, re-limited after gain");
+  lines.push("<b>room profile (distance calibration)</b>");
+  for(const b of r.room){
+    const d = b.share > 0.55 ? "far" : (b.share > 0.35 ? "mid" : "near");
+    lines.push("  "+pad(b.name)+" diffuse "+(b.share*100).toFixed(0)+"%  -> "+d);
+  }
+  lines.push("  mockup engine: LR4 crossover, K-weighted estimate, not a certified meter.");
   $("readout").innerHTML = lines.join("\n");
+  $("dl").disabled = false;
   setStatus("ready");
+}
+
+// 24-bit WAV export
+function exportWav(){
+  if(!proc) return;
+  const ch = proc.numberOfChannels, sr = proc.sampleRate, N = proc.length;
+  const chans = [];
+  for(let c=0;c<ch;c++) chans.push(proc.getChannelData(c));
+  const B = 3, dataLen = N*ch*B;
+  const buf = new ArrayBuffer(44+dataLen), v = new DataView(buf);
+  function str(o, s){ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); }
+  str(0,"RIFF"); v.setUint32(4, 36+dataLen, true); str(8,"WAVE");
+  str(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,ch,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*ch*B,true); v.setUint16(32,ch*B,true); v.setUint16(34,24,true);
+  str(36,"data"); v.setUint32(40,dataLen,true);
+  let o = 44;
+  for(let i=0;i<N;i++) for(let c=0;c<ch;c++){
+    let s = chans[c][i]; if(!isFinite(s)) s = 0; s = Math.max(-1, Math.min(1, s));
+    const iv = Math.round(s*8388607);
+    v.setUint8(o++, iv & 0xFF); v.setUint8(o++, (iv>>8)&0xFF); v.setUint8(o++, (iv>>16)&0xFF);
+  }
+  const blob = new Blob([buf], { type: "audio/wav" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName.replace(/\.[^.]+$/, "") + "-mastered.wav";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+$("dl").addEventListener("click", exportWav);
+
+// fine-tune drawer
+$("ft").addEventListener("click", ()=>{
+  const d = $("drawer");
+  d.classList.toggle("open");
+  $("ft").textContent = d.classList.contains("open") ? "hide fine tune" : "fine tune";
+});
+document.querySelectorAll(".chip").forEach(c=>{
+  c.addEventListener("click", ()=>{
+    document.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));
+    c.classList.add("sel");
+    $("pLufs").value = c.dataset.lufs;
+    $("pLufsV").textContent = c.dataset.lufs;
+    schedule();
+  });
+});
+const fmts = { pLufs:v=>v, pCei:v=>v+"dBTP", pTone:v=>v.toFixed(1)+"dB", pPunch:v=>v.toFixed(1), pW:v=>v+"%", pMono:v=>v+"Hz" };
+for(const id in fmts){ $(id).addEventListener("input", e=>{ $(id+"V").textContent = fmts[id](+e.target.value); syncPreset(); schedule(); }); }
+function syncPreset(){
+  const l = $("pLufs").value;
+  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel", x.dataset.lufs===l));
+}
+
+let timer = null;
+function schedule(){
+  if(!orig || !engineOn) return;
+  clearTimeout(timer);
+  procReady = false; $("dl").disabled = true;
+  setStatus("re-rendering…");
+  $("bar").style.display = "block";
+  timer = setTimeout(()=>{ ensureProc(++renderId); }, 400);
 }
 
 $("switch").addEventListener("click", async ()=>{
@@ -236,8 +392,10 @@ $("switch").addEventListener("click", async ()=>{
   $("lbl").textContent = engineOn ? "ENGINE ON" : "ENGINE OFF";
   if(playing){ pauseT += ctx.currentTime - playT0; try{srcNode.stop()}catch(e){} playing=false; $("play").textContent="Play"; }
   if(engineOn){
-    const id = ++renderId;
-    await ensureProc(id);
+    proc = null; procReady = false; renderId++;
+    await ensureProc(++renderId);
+  } else {
+    $("dl").disabled = true;
   }
   draw();
 });
@@ -287,7 +445,9 @@ drop.addEventListener("drop", async e=>{
     const ab = await f.arrayBuffer();
     orig = await ctx.decodeAudioData(ab);
     const fixed = sanitize(orig);
-    proc = null; procReady = false; renderId++;
+    fileName = f.name;
+    proc = null; procReady = false; lastReport = null; renderId++;
+    $("dl").disabled = true;
     drop.classList.add("has");
     drop.textContent = f.name+" — "+orig.duration.toFixed(1)+"s — drop another to replace";
     $("play").disabled = false;
